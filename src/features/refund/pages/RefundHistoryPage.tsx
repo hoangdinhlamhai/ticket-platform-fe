@@ -1,5 +1,6 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { BookOpenCheck } from "lucide-react";
 import type { AttendeePath } from "../../../routes/attendee-route";
 import { findMine as findOrders } from "../../orders/api/orderApi";
 import type { AttendeeOrderRecord } from "../../orders/types/order";
@@ -9,6 +10,7 @@ import {
   type RefundEligibleOrder,
 } from "../components/RefundRequestForm";
 import { RefundRequestList } from "../components/RefundRequestList";
+import { RefundPolicyDialog } from "../components/RefundPolicyDialog";
 import type { RefundRequest } from "../types/refund";
 
 function getRequestErrorMessage(error: unknown) {
@@ -60,9 +62,12 @@ export function RefundHistoryPage({ onNavigate }: Props) {
   const [hasLoadError, setHasLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
+  const policyTriggerRef = useRef<HTMLButtonElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [notice, setNotice] = useState("");
+  const closePolicy = useCallback(() => setIsPolicyOpen(false), []);
 
   useEffect(() => {
     let isActive = true;
@@ -128,6 +133,15 @@ export function RefundHistoryPage({ onNavigate }: Props) {
               Gửi yêu cầu cho đơn đã thanh toán và theo dõi tiến trình xử lý
               ngay tại đây.
             </p>
+            <button
+              ref={policyTriggerRef}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md border border-paper/25 bg-paper/5 px-4 text-sm font-bold text-paper transition-colors hover:bg-paper/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+              type="button"
+              onClick={() => setIsPolicyOpen(true)}
+            >
+              <BookOpenCheck size={17} aria-hidden="true" />
+              Chính sách hoàn tiền
+            </button>
           </header>
 
           <aside className="rounded-lg border border-paper/15 bg-paper/5 p-5 sm:p-6">
@@ -254,6 +268,11 @@ export function RefundHistoryPage({ onNavigate }: Props) {
           </aside>
         </div>
       </section>
+      <RefundPolicyDialog
+        open={isPolicyOpen}
+        onClose={closePolicy}
+        returnFocus={policyTriggerRef}
+      />
     </>
   );
 }

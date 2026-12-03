@@ -25,10 +25,8 @@ export function TicketCredentialCard({ ticket }: { ticket: OwnedTicket }) {
       </div>
       <dl className="mt-5 space-y-2 text-sm">
         <div>
-          <dt className="text-story-copy">Mã credential</dt>
-          <dd className="m-0 break-all font-extrabold">
-            {ticket.credentialCode}
-          </dd>
+          <dt className="text-story-copy">ID vé</dt>
+          <dd className="m-0 break-all font-extrabold">{ticket.id}</dd>
         </div>
         <div>
           <dt className="text-story-copy">Chủ vé</dt>

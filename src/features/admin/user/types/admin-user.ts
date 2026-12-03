@@ -30,7 +30,6 @@ export type AdminUser = AdminUserRow & {
   }[];
   tickets: readonly {
     id: string;
-    code: string;
     status: string;
     createdAt: string;
     event: { id: string; title: string; startAt: string };

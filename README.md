@@ -20,7 +20,7 @@ npm run build
 
 Frontend Attendee kết nối API xác thực tại `/api/auth`: đăng ký, đăng nhập, refresh cookie HttpOnly, đăng xuất và đọc phiên `me`. Access token chỉ giữ trong bộ nhớ; không dùng browser storage hoặc `document.cookie`. Khi chạy development, Vite cố định tại `http://localhost:5173` (`strictPort`) và proxy `/api` đến `http://localhost:3000` mà không rewrite đường dẫn.
 
-Sao chép `.env.example` nếu cần thay `VITE_API_BASE_URL`; giá trị mặc định là `/api`. Backend phải được chạy riêng ở cổng 3000; xem cấu hình trong README của `ticket-platform-nest`. Mở `/login` hoặc `/register` để sử dụng. Các thao tác refresh cookie được tuần tự hóa giữa tab bằng Web Locks trên trình duyệt hỗ trợ API này; token không đi qua storage. Google Sign-In và đặt lại mật khẩu hiển thị là chưa khả dụng.
+Trong development, `VITE_API_TARGET` mặc định là `http://localhost:3000`; nếu `.env.local` có ghi đè, hãy đặt target về local. Backend chạy riêng ở cổng 3000; xem README của `ticket-platform-nest`. Nếu local backend dùng production database, mọi thao tác ghi sẽ ảnh hưởng dữ liệu thật. Các request nghiệp vụ, kể cả tạo và đọc trạng thái payment, đi qua backend local; webhook Xendit vẫn cần được cấu hình ở Xendit để gọi các endpoint của backend production. Mở `/login` hoặc `/register` để sử dụng. Các thao tác refresh cookie được tuần tự hóa giữa tab bằng Web Locks trên trình duyệt hỗ trợ API này; token không đi qua storage. Google Sign-In và đặt lại mật khẩu hiển thị là chưa khả dụng.
 
 ## Phạm vi prototype hiện tại
 

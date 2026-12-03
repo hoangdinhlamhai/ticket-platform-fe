@@ -95,9 +95,7 @@ export function ResaleListingForm({
       >
         {isSubmitting ? "Đang đăng bán…" : "Đăng bán vé"}
       </button>
-      <p className="mt-3 text-xs text-ink-soft">
-        Vé nguồn: {ticket.referenceCode}
-      </p>
+      <p className="mt-3 text-xs text-ink-soft">ID vé nguồn: {ticket.id}</p>
     </form>
   );
 }

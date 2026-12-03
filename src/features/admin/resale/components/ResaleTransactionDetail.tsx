@@ -105,12 +105,7 @@ export function ResaleTransactionDetail({
                   detail.suKien?.tieuDe ??
                   detail.listing?.event?.title,
               )}
-              {label(
-                "Mã vé",
-                detail.ticket?.code ??
-                  detail.ticket?.id ??
-                  detail.listing?.ticket?.ticketCode,
-              )}
+              {label("ID vé", detail.ticket?.id ?? detail.listing?.ticket?.id)}
               {label(
                 "Loại vé / ghế",
                 detail.ticket

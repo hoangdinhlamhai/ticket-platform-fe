@@ -158,8 +158,10 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
           ? response.message
           : null;
       setError(
-        apiMessage ??
-          "Không thể tạo phiên thanh toán. Ghế có thể vừa được đặt hoặc vé hiện không còn mở bán.",
+        apiMessage === "Ticket sales are not currently open."
+          ? "Đã hết thời gian bán vé"
+          : (apiMessage ??
+              "Không thể tạo phiên thanh toán. Ghế có thể vừa được đặt hoặc vé hiện không còn mở bán."),
       );
     } finally {
       setProcessing(false);

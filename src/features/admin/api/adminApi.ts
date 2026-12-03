@@ -85,7 +85,7 @@ export type AdminResaleListing = {
   createdAt: string;
   seller: { id: string; fullName: string; email: string };
   event: { id: string; title: string };
-  ticket: { ticketCode: string };
+  ticket: { id: string };
 };
 
 export const findListing = (id: string) =>
@@ -136,7 +136,6 @@ export type ResaleTransaction = {
   suKien?: { tieuDe?: string };
   ticket?: {
     id: string;
-    code: string | null;
     type: string;
     seat: string | null;
   };
@@ -145,7 +144,7 @@ export type ResaleTransaction = {
   listing?: {
     event?: { title?: string };
     seller?: { fullName?: string; email?: string };
-    ticket?: { ticketCode?: string };
+    ticket?: { id?: string };
   };
   payment: Record<string, unknown>;
   payout: {

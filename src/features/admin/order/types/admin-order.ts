@@ -17,7 +17,6 @@ export type AdminOrderRow = {
   }[];
   tickets?: {
     id: string;
-    ticketCode: string;
     status: string;
     ticketType: string;
     seat: string | null;

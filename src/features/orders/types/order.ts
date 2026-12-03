@@ -117,7 +117,6 @@ export type AttendeeOrderDetail = Omit<
     | null;
   tickets: {
     id: string;
-    ticketCode: string;
     status: string;
     ticketType?: { id: string; name: string } | null;
   }[];

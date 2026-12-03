@@ -932,7 +932,7 @@ export function AdminResalePage({
       createdAt: string;
       seller: { id: string; fullName: string; email: string };
       event: { id: string; title: string };
-      ticket: { ticketCode: string };
+      ticket: { id: string };
     }[]
   >([]);
   const [loading, setLoading] = useState(true);
@@ -963,7 +963,7 @@ export function AdminResalePage({
               email: string;
             },
             event: entry.event as { id: string; title: string },
-            ticket: entry.ticket as { ticketCode: string },
+            ticket: entry.ticket as { id: string },
           })),
         );
       } catch (cause) {
@@ -1112,7 +1112,7 @@ export function AdminResalePage({
               >
                 {item.id}
               </span>,
-              item.ticket.ticketCode,
+              item.ticket.id,
               item.event.title,
               <span key="seller">
                 {item.seller.fullName}

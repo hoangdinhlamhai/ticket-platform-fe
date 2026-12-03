@@ -4,7 +4,6 @@ import type { OwnedTicket } from "../types/ticket";
 
 type TicketApiRecord = {
   id: string;
-  ticketCode: string;
   status: string;
   createdAt: string;
   event: {
@@ -51,7 +50,6 @@ export function toOwnedTicket(
     address: ticket.event.venueName ?? "",
     ticketType: [ticket.ticketType.name, seatLabel].filter(Boolean).join(" · "),
     holderName: "Vé của bạn",
-    referenceCode: ticket.ticketCode,
     originalPrice: ticket.originalPrice,
     purchaseLabel: new Intl.DateTimeFormat("vi-VN", {
       day: "2-digit",
@@ -63,7 +61,6 @@ export function toOwnedTicket(
     ticketStatus: ticket.status,
     source: "primary",
     orderId: ticket.order.id,
-    credentialCode: ticket.ticketCode,
     credentialStatus: "pending",
     resaleStatus: ticket.resaleStatus,
     row: ticket.seat?.row ?? null,

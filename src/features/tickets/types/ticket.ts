@@ -25,14 +25,12 @@ export type OwnedTicket = {
   ticketType: string;
   originalPrice: number;
   holderName: string;
-  referenceCode: string;
   purchaseLabel: string;
   status: string;
   ticketStatus: string;
   journey: readonly TicketJourneyItem[];
   source: OwnedTicketSource;
   orderId: string | null;
-  credentialCode: string;
   credentialStatus: TicketCredentialStatus;
   resaleStatus: TicketResaleStatus;
   section?: string;

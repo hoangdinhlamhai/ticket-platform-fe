@@ -305,7 +305,9 @@ export function AdminPaymentsPage() {
             </button>
             {detailLoading ? <p role="status">Đang tải chi tiết...</p> : null}
             {detailError ? (
-              <p role="alert" className="text-error">{detailError}</p>
+              <p role="alert" className="text-error">
+                {detailError}
+              </p>
             ) : null}
             <p className="text-sm font-bold uppercase tracking-widest text-ink-soft">
               Payment · Chỉ đọc
@@ -376,7 +378,7 @@ export function AdminPaymentsPage() {
                                 {ticket.seat ? ` · ${ticket.seat}` : ""}
                               </p>
                               <p className="m-0 mt-1 font-mono text-sm text-ink-soft">
-                                {ticket.ticketCode}
+                                {ticket.id}
                               </p>
                             </div>
                             <span className="rounded-full bg-surface px-2.5 py-1 text-xs font-bold">

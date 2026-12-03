@@ -167,7 +167,7 @@ export function AdminOrderDetailPage({
                     {ticket.seat ? ` · ${ticket.seat}` : ""}
                   </p>
                   <p className="mb-0 mt-1 break-all font-mono text-xs text-ink-soft">
-                    {ticket.ticketCode}
+                    {ticket.id}
                   </p>
                 </div>
                 <span className="rounded-full bg-paper-deep px-2.5 py-1 text-xs font-bold">

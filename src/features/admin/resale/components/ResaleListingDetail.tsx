@@ -49,10 +49,8 @@ export function ResaleListingDetail({
         </header>
         <dl className="m-0 grid gap-x-8 gap-y-6 sm:grid-cols-2">
           <div>
-            <dt className="text-sm font-bold text-ink-soft">Mã vé</dt>
-            <dd className="mb-0 mt-1 break-words">
-              {listing.ticket.ticketCode}
-            </dd>
+            <dt className="text-sm font-bold text-ink-soft">ID vé</dt>
+            <dd className="mb-0 mt-1 break-words">{listing.ticket.id}</dd>
           </div>
           <div>
             <dt className="text-sm font-bold text-ink-soft">Sự kiện</dt>

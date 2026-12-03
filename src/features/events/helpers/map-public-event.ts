@@ -29,5 +29,6 @@ export function mapPublicEventToCard(
         : `Từ ${formatTicketPrice(lowestPrice)}`,
     posterLabel: event.category.name.toLocaleUpperCase("vi-VN"),
     posterTone: posterTones[index % posterTones.length],
+    thumbnail: event.thumbnail ?? undefined,
   };
 }

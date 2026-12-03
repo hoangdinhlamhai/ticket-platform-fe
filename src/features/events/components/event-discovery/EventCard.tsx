@@ -36,15 +36,35 @@ export function EventCard({
       <div
         className={`relative aspect-[1.16] overflow-hidden p-4 ${eventPosterToneClasses[event.posterTone]}`}
       >
-        <span className="relative z-[1] text-[0.65rem] font-extrabold tracking-[0.1em]">
+        {event.thumbnail && (
+          <>
+            <img
+              className="absolute inset-0 h-full w-full object-cover"
+              src={event.thumbnail}
+              alt={`Ảnh sự kiện ${event.title}`}
+              loading="lazy"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20"
+              aria-hidden="true"
+            />
+          </>
+        )}
+        <span
+          className={`relative z-[1] text-[0.65rem] font-extrabold tracking-[0.1em] ${event.thumbnail ? "text-white" : ""}`}
+        >
           {event.posterLabel}
         </span>
-        <div
-          className={`absolute top-[19%] -right-[14%] h-40 w-40 rounded-full border-[1.2rem] ${eventPosterAccentClasses[event.posterTone]}`}
-          aria-hidden="true"
-        />
+        {!event.thumbnail && (
+          <div
+            className={`absolute top-[19%] -right-[14%] h-40 w-40 rounded-full border-[1.2rem] ${eventPosterAccentClasses[event.posterTone]}`}
+            aria-hidden="true"
+          />
+        )}
         <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between gap-3">
-          <h3 className="max-w-[70%] font-body text-[clamp(2.2rem,3.6vw,3.7rem)] leading-[0.78] font-extrabold tracking-[-0.1em]">
+          <h3
+            className={`max-w-[70%] font-body text-[clamp(2.2rem,3.6vw,3.7rem)] leading-[0.78] font-extrabold tracking-[-0.1em] ${event.thumbnail ? "text-white" : ""}`}
+          >
             {event.title}
           </h3>
           <span className="shrink-0 rounded-sm border border-current/70 px-2 py-1 text-[0.63rem] font-extrabold tracking-[0.08em]">

@@ -430,9 +430,7 @@ export function AdminUserDetailPage({ userId, navigate }: Props) {
                       <p className="mb-0 mt-2 text-sm text-ink-soft">
                         {ticket.ticketType} · {date(ticket.event.startAt)}
                       </p>
-                      <p className="mb-0 mt-2 font-mono text-xs">
-                        {ticket.code}
-                      </p>
+                      <p className="mb-0 mt-2 font-mono text-xs">{ticket.id}</p>
                       <p className="mb-0 mt-2 text-xs text-ink-soft">
                         {ticket.transferred
                           ? "Có lịch sử chuyển nhượng"

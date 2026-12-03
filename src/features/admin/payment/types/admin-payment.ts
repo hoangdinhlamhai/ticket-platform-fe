@@ -21,7 +21,6 @@ export type AdminPayment = {
     event: { title: string };
     tickets?: readonly {
       id: string;
-      ticketCode: string;
       status: string;
       ticketType: string;
       seat: string | null;
