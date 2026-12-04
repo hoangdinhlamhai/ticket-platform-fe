@@ -236,7 +236,7 @@ function EventDetailContent({
                 <EventTicketSelector
                   onDecrease={selection.decreaseQuantity}
                   onIncrease={selection.increaseQuantity}
-                  onMockSubmit={startCheckout}
+                  onSubmitCheckout={startCheckout}
                   onSelectTier={selection.selectTier}
                   quantity={selection.quantity}
                   selectedTier={selection.selectedTier}

@@ -83,6 +83,25 @@ export type OrderPaymentSummary = {
   refundable: boolean;
 };
 
+export type OrderRefundIneligibilityReason =
+  | "ORDER_NOT_OWNED"
+  | "ORDER_NOT_PAID"
+  | "PAYMENT_NOT_REFUNDABLE"
+  | "EVENT_STARTED"
+  | "SALES_ENDED"
+  | "TICKET_NOT_ACTIVE"
+  | "TICKET_TRANSFERRED"
+  | "REFUND_PENDING"
+  | "REFUND_ALREADY_SUCCEEDED"
+  | "REFUND_ALREADY_EXISTS"
+  | "TICKETS_NOT_ISSUED";
+
+export type OrderRefundEligibility = {
+  eligible: boolean;
+  reason: OrderRefundIneligibilityReason | null;
+  message: string;
+};
+
 export type AttendeeOrderRecord = {
   id: string;
   source?: "PRIMARY" | "RESALE";
@@ -98,6 +117,7 @@ export type AttendeeOrderRecord = {
   payoutFailureCode?: string | null;
   canRequestRefund?: boolean;
   refundStatus?: string | null;
+  refundEligibility?: OrderRefundEligibility;
 };
 
 export type AttendeeOrderDetail = Omit<

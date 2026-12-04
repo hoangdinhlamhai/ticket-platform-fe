@@ -3,6 +3,8 @@ import { findPublicSeatStatuses } from "../api/seatMapApi.ts";
 import type { PrimaryCheckoutSelection } from "../../orders";
 import type { SeatMap } from "../types/seat-map.ts";
 
+const MAX_TICKETS_PER_ACCOUNT_PER_EVENT = 6;
+
 type Props = {
   seatMap: SeatMap;
   event: Pick<
@@ -93,7 +95,9 @@ export function SeatMapSeatPicker({ seatMap, event, onContinue }: Props) {
     setSelectedIds((ids) =>
       ids.includes(seatId)
         ? ids.filter((id) => id !== seatId)
-        : [...ids, seatId],
+        : ids.length < MAX_TICKETS_PER_ACCOUNT_PER_EVENT
+          ? [...ids, seatId]
+          : ids,
     );
   const submit = () => {
     if (!selected.length || selected.some(({ ticketType }) => !ticketType))
@@ -131,7 +135,8 @@ export function SeatMapSeatPicker({ seatMap, event, onContinue }: Props) {
         Chọn ghế của bạn
       </h2>
       <p className="mb-4 mt-0 text-sm text-ink-soft">
-        Chọn từng ghế trên sơ đồ. Giá và hạng vé được xác định theo ghế.
+        Chọn tối đa 6 ghế cho mỗi tài khoản trong sự kiện này. Giá và hạng vé
+        được xác định theo ghế.
       </p>
       <div className="overflow-auto rounded-md border border-line bg-paper">
         <svg

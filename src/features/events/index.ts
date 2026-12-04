@@ -11,7 +11,6 @@ export { SavedEventsGrid } from "./components/saved/SavedEventsGrid.tsx";
 export { SavedEventsHero } from "./components/saved/SavedEventsHero.tsx";
 export { formatTicketPrice } from "./helpers/formatTicketPrice.ts";
 export { getEventById } from "./helpers/getEventById.ts";
-export { useMockTicketSelection } from "./hooks/useMockTicketSelection.ts";
 export { EventDetailPage } from "./pages/EventDetailPage.tsx";
 export { EventDiscoveryPage } from "./pages/EventDiscoveryPage.tsx";
 export { SavedEventsPage } from "./pages/SavedEventsPage.tsx";

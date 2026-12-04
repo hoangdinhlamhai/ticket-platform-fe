@@ -22,22 +22,11 @@ function getRequestErrorMessage(error: unknown) {
   return "Chưa gửi được yêu cầu. Vui lòng thử lại.";
 }
 
-function getEligibleOrders(
-  orders: readonly AttendeeOrderRecord[],
-  requests: readonly RefundRequest[],
-): RefundEligibleOrder[] {
-  const existingRequestOrderIds = new Set(
-    requests.map((request) => request.orderId),
-  );
-
+function getEligibleOrders(orders: readonly AttendeeOrderRecord[]) {
   return orders
     .filter(
       (order) =>
-        order.status === "PAID" &&
-        order.payment?.status === "PAID" &&
-        order.payment.provider === "XENDIT" &&
-        order.payment.refundable &&
-        !existingRequestOrderIds.has(order.id),
+        order.source === "PRIMARY" && order.refundEligibility?.eligible,
     )
     .map((order) => ({
       id: order.id,
@@ -61,7 +50,8 @@ export function RefundHistoryPage({ onNavigate }: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedOrder, setSelectedOrder] =
+    useState<RefundEligibleOrder | null>(null);
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
   const policyTriggerRef = useRef<HTMLButtonElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -97,7 +87,8 @@ export function RefundHistoryPage({ onNavigate }: Props) {
     };
   }, [reloadKey]);
 
-  const eligibleOrders = getEligibleOrders(orders, requests);
+  const eligibleOrders = getEligibleOrders(orders);
+  const primaryOrders = orders.filter((order) => order.source === "PRIMARY");
 
   const handleCreateRequest = async (
     order: RefundEligibleOrder,
@@ -109,7 +100,35 @@ export function RefundHistoryPage({ onNavigate }: Props) {
     try {
       const { data } = await createRefundRequest(order.id, { reason });
       setRequests((current) => [data.refund, ...current]);
-      setIsFormOpen(false);
+      const refundReason =
+        data.refund.status === "SUCCEEDED"
+          ? "REFUND_ALREADY_SUCCEEDED"
+          : data.refund.status === "PENDING" ||
+              data.refund.status === "PROCESSING"
+            ? "REFUND_PENDING"
+            : "REFUND_ALREADY_EXISTS";
+      const refundMessage =
+        refundReason === "REFUND_ALREADY_SUCCEEDED"
+          ? "Đơn hàng đã được hoàn tiền."
+          : refundReason === "REFUND_PENDING"
+            ? "Đơn hàng đã có yêu cầu hoàn tiền đang được xử lý."
+            : "Đơn hàng đã có yêu cầu hoàn tiền trước đó.";
+      setOrders((current) =>
+        current.map((currentOrder) =>
+          currentOrder.id === order.id
+            ? {
+                ...currentOrder,
+                refundStatus: data.refund.status,
+                refundEligibility: {
+                  eligible: false,
+                  reason: refundReason,
+                  message: refundMessage,
+                },
+              }
+            : currentOrder,
+        ),
+      );
+      setSelectedOrder(null);
       setNotice("Yêu cầu đã được gửi. Bạn có thể theo dõi tiến trình tại đây.");
     } catch (error) {
       setSubmitError(getRequestErrorMessage(error));
@@ -208,18 +227,83 @@ export function RefundHistoryPage({ onNavigate }: Props) {
                 </button>
               </div>
             ) : (
-              <RefundRequestList requests={requests} onNavigate={onNavigate} />
+              <>
+                <RefundRequestList
+                  requests={requests}
+                  onNavigate={onNavigate}
+                />
+                <section className="mt-8" aria-labelledby="refund-orders-title">
+                  <p className="m-0 text-xs font-extrabold tracking-[0.1em] text-coral-dark">
+                    ĐƠN HÀNG
+                  </p>
+                  <h2
+                    id="refund-orders-title"
+                    className="mt-2 mb-4 font-body text-3xl font-extrabold tracking-[-0.07em] text-pine"
+                  >
+                    Kiểm tra điều kiện hoàn tiền
+                  </h2>
+                  {primaryOrders.length ? (
+                    <div className="space-y-3">
+                      {primaryOrders.map((order) => {
+                        const eligibleOrder = eligibleOrders.find(
+                          (item) => item.id === order.id,
+                        );
+                        const eligibility = order.refundEligibility;
+
+                        return (
+                          <article
+                            key={order.id}
+                            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <h3 className="m-0 text-lg font-extrabold text-pine">
+                                {order.event.title}
+                              </h3>
+                              <p className="mt-1 mb-0 text-sm text-ink-soft">
+                                Đơn {order.id.slice(0, 8)} · {order.status}
+                              </p>
+                              {eligibility?.eligible ? null : (
+                                <p className="mt-2 mb-0 text-sm leading-6 text-ink-soft">
+                                  {eligibility?.message ??
+                                    "Chưa thể kiểm tra điều kiện hoàn tiền cho đơn hàng này."}
+                                </p>
+                              )}
+                            </div>
+                            {eligibleOrder ? (
+                              <button
+                                className="min-h-11 w-full rounded-md bg-coral px-4 text-sm font-extrabold text-paper transition-colors hover:bg-coral-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-dark sm:w-auto"
+                                type="button"
+                                onClick={() => {
+                                  setNotice("");
+                                  setSubmitError("");
+                                  setSelectedOrder(eligibleOrder);
+                                }}
+                              >
+                                Yêu cầu hoàn tiền
+                              </button>
+                            ) : null}
+                          </article>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="rounded-lg border border-dashed border-line bg-surface p-5 text-sm leading-6 text-ink-soft">
+                      Chưa có đơn hàng để kiểm tra điều kiện hoàn tiền.
+                    </p>
+                  )}
+                </section>
+              </>
             )}
           </div>
 
           <aside className="order-1 lg:sticky lg:top-6 lg:order-2">
-            {isFormOpen ? (
+            {selectedOrder ? (
               <RefundRequestForm
-                orders={eligibleOrders}
+                orders={[selectedOrder]}
                 isSubmitting={isSubmitting}
                 submitError={submitError}
                 onCancel={() => {
-                  setIsFormOpen(false);
+                  setSelectedOrder(null);
                   setSubmitError("");
                 }}
                 onSubmit={handleCreateRequest}
@@ -233,27 +317,9 @@ export function RefundHistoryPage({ onNavigate }: Props) {
                   Tạo yêu cầu mới
                 </h2>
                 <p className="mt-3 mb-0 text-sm leading-6 text-ink-soft">
-                  Chọn một đơn đã thanh toán. Yêu cầu áp dụng cho toàn bộ đơn
-                  hàng.
+                  Chọn nút yêu cầu trên đơn đủ điều kiện. Yêu cầu áp dụng cho
+                  toàn bộ đơn hàng.
                 </p>
-                <button
-                  className="mt-5 min-h-12 w-full rounded-md bg-coral px-5 text-sm font-extrabold text-paper transition-colors hover:bg-coral-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-dark"
-                  type="button"
-                  onClick={() => {
-                    setNotice("");
-                    setSubmitError("");
-                    setIsFormOpen(true);
-                  }}
-                  disabled={isLoading || hasLoadError || !eligibleOrders.length}
-                >
-                  Tạo yêu cầu hoàn tiền
-                </button>
-                {!isLoading && !hasLoadError && !eligibleOrders.length ? (
-                  <p className="mt-3 mb-0 text-sm leading-6 text-ink-soft">
-                    Hiện không có đơn Xendit đã thanh toán nào đủ điều kiện gửi
-                    yêu cầu mới.
-                  </p>
-                ) : null}
                 <div className="mt-5 border-t border-line pt-4">
                   <p className="m-0 text-sm font-extrabold text-ink">
                     Tiền sẽ về đâu?

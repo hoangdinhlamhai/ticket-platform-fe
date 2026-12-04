@@ -160,7 +160,9 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
       setError(
         apiMessage === "Ticket sales are not currently open."
           ? "Đã hết thời gian bán vé"
-          : (apiMessage ??
+          : apiMessage?.startsWith("Ticket purchase limit exceeded:")
+            ? "Mỗi tài khoản chỉ được mua tối đa 6 vé cho một sự kiện. Số vé đã mua hoặc đang chờ thanh toán đã được tính vào giới hạn."
+            : (apiMessage ??
               "Không thể tạo phiên thanh toán. Ghế có thể vừa được đặt hoặc vé hiện không còn mở bán."),
       );
     } finally {
