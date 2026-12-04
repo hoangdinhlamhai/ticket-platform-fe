@@ -108,20 +108,20 @@ export function MyResaleListingsPage({
             SELLER DASHBOARD
           </p>
           <h1 className="mt-2 font-body text-[clamp(3rem,7vw,6rem)] leading-[0.82] font-extrabold tracking-[-0.1em]">
-            Listing của tôi.
+            Danh sách vé bán lại của tôi.
           </h1>
           <p className="mt-4 text-ink-soft">
-            Theo dõi listing đang bán, đã bán và đã rút.
+            Theo dõi vé đang bán, đã bán và đã gỡ khỏi chợ.
           </p>
         </header>
         <div className="space-y-4">
           {isLoading ? (
             <p className="rounded-lg border border-line bg-surface p-6 text-center">
-              Đang tải listing…
+              Đang tải danh sách vé bán lại…
             </p>
           ) : loadError ? (
             <p className="rounded-lg border border-coral/40 bg-surface p-6 text-center text-coral-dark">
-              Không thể tải listing. Vui lòng tải lại trang.
+              Không thể tải danh sách vé bán lại. Vui lòng tải lại trang.
             </p>
           ) : (
             <>
@@ -140,7 +140,7 @@ export function MyResaleListingsPage({
               {mine.length === 0 && (
                 <div className="rounded-lg border border-dashed border-line bg-surface p-10 text-center">
                   <h2 className="text-2xl font-extrabold">
-                    Chưa có listing của bạn.
+                    Bạn chưa đăng bán vé nào.
                   </h2>
                   <button
                     className="mt-5 min-h-11 rounded-md bg-blue px-4 font-extrabold text-paper"

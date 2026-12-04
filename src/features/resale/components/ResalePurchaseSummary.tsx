@@ -1,29 +1,29 @@
-import type { MouseEvent } from 'react'
-import { ArrowUpRightIcon } from '../../../components/icons/TicketlyIcons'
+import type { MouseEvent } from "react";
+import { ArrowUpRightIcon } from "../../../components/icons/TicketlyIcons";
 import {
   shouldUseClientNavigation,
   type AttendeePath,
-} from '../../../routes/attendee-route'
-import { formatResalePrice } from '../helpers/format-resale-price'
-import type { ResaleListing } from '../types/resale'
+} from "../../../routes/attendee-route";
+import { formatResalePrice } from "../helpers/format-resale-price";
+import type { ResaleListing } from "../types/resale";
 
 type ResalePurchaseSummaryProps = {
-  listing: ResaleListing
-  onNavigate?: (path: AttendeePath) => void
-  showAction?: boolean
-}
+  listing: ResaleListing;
+  onNavigate?: (path: AttendeePath) => void;
+  showAction?: boolean;
+};
 
 export function ResalePurchaseSummary({
   listing,
   onNavigate,
   showAction = false,
 }: ResalePurchaseSummaryProps) {
-  const checkoutPath: AttendeePath = `/resale/${listing.id}/checkout`
+  const checkoutPath: AttendeePath = `/resale/${listing.id}/checkout`;
   const openCheckout = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (!onNavigate || !shouldUseClientNavigation(event)) return
-    event.preventDefault()
-    onNavigate(checkoutPath)
-  }
+    if (!onNavigate || !shouldUseClientNavigation(event)) return;
+    event.preventDefault();
+    onNavigate(checkoutPath);
+  };
 
   return (
     <aside
@@ -31,7 +31,7 @@ export function ResalePurchaseSummary({
       aria-labelledby="resale-summary-title"
     >
       <p className="m-0 text-xs font-extrabold tracking-[0.1em] text-mint">
-        TÓM TẮT LISTING
+        TÓM TẮT VÉ BÁN LẠI
       </p>
       <h2
         id="resale-summary-title"
@@ -51,7 +51,7 @@ export function ResalePurchaseSummary({
         {listing.seats.length > 0 && (
           <div className="flex justify-between gap-4">
             <dt className="text-story-copy">Ghế</dt>
-            <dd className="m-0 font-bold">{listing.seats.join(', ')}</dd>
+            <dd className="m-0 font-bold">{listing.seats.join(", ")}</dd>
           </div>
         )}
       </dl>
@@ -66,7 +66,7 @@ export function ResalePurchaseSummary({
           Thanh toán qua Xendit theo tổng tiền hiển thị.
         </p>
       </div>
-      {showAction && listing.availability === 'available' && (
+      {showAction && listing.availability === "available" && (
         <a
           className="mt-6 flex min-h-[3.25rem] w-full items-center justify-center gap-2 rounded-md bg-coral px-4 text-sm font-extrabold text-paper no-underline hover:bg-coral-dark"
           href={checkoutPath}
@@ -75,13 +75,13 @@ export function ResalePurchaseSummary({
           Tiếp tục mua <ArrowUpRightIcon className="h-4 w-4" />
         </a>
       )}
-      {showAction && listing.availability === 'unavailable' && (
+      {showAction && listing.availability === "unavailable" && (
         <p className="mt-6 mb-0 rounded-md bg-paper/10 px-4 py-3 text-sm font-bold text-story-copy">
-          {listing.listingStatus === 'withdrawn'
-            ? 'Listing này đã được người bán rút khỏi chợ.'
-            : 'Listing này đã có người khác nhận.'}
+          {listing.listingStatus === "withdrawn"
+            ? "Người bán đã gỡ vé này khỏi chợ."
+            : "Vé này đã có người mua khác."}
         </p>
       )}
     </aside>
-  )
+  );
 }

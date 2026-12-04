@@ -55,7 +55,7 @@ export const ResaleVietQrPanel = forwardRef<
           onChange={(event) => onAcceptedTermsChange(event.target.checked)}
         />
         <span>
-          Tôi đồng ý với điều khoản mua vé resale và xác nhận thông tin listing
+          Tôi đồng ý với điều khoản mua vé bán lại và xác nhận thông tin vé
           trước khi thanh toán.
         </span>
       </label>

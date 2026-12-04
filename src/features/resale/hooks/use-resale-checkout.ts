@@ -79,9 +79,12 @@ export function useResaleCheckout({
         phone: draft.phone.trim(),
       });
     } catch (error: unknown) {
+      const apiMessage = getApiMessage(error);
       setSubmitError(
-        getApiMessage(error) ??
-          "Không thể tạo phiên thanh toán. Listing có thể vừa được người khác mua.",
+        apiMessage?.toLowerCase().includes("listing")
+          ? "Vé bán lại này không còn khả dụng. Vui lòng chọn vé khác."
+          : (apiMessage ??
+              "Không thể tạo phiên thanh toán. Vé có thể vừa được người khác mua."),
       );
     } finally {
       setIsProcessing(false);

@@ -1,26 +1,26 @@
-import type { MouseEvent } from 'react'
+import type { MouseEvent } from "react";
 import {
   ArrowUpRightIcon,
   TicketIcon,
-} from '../../../components/icons/TicketlyIcons'
+} from "../../../components/icons/TicketlyIcons";
 import {
   shouldUseClientNavigation,
   type AttendeePath,
-} from '../../../routes/attendee-route'
-import { applyResaleSessionAvailability } from '../helpers/apply-resale-session-availability'
-import { getResaleListingById } from '../helpers/get-resale-listing-by-id'
-import type { ResaleListing } from '../types/resale'
-import { ResaleListingHero } from '../components/ResaleListingHero'
-import { ResalePurchaseSummary } from '../components/ResalePurchaseSummary'
-import { ResaleSellerCard } from '../components/ResaleSellerCard'
-import { ResaleTicketDetails } from '../components/ResaleTicketDetails'
+} from "../../../routes/attendee-route";
+import { applyResaleSessionAvailability } from "../helpers/apply-resale-session-availability";
+import { getResaleListingById } from "../helpers/get-resale-listing-by-id";
+import type { ResaleListing } from "../types/resale";
+import { ResaleListingHero } from "../components/ResaleListingHero";
+import { ResalePurchaseSummary } from "../components/ResalePurchaseSummary";
+import { ResaleSellerCard } from "../components/ResaleSellerCard";
+import { ResaleTicketDetails } from "../components/ResaleTicketDetails";
 
 type ResaleListingPageProps = {
-  completedListingIds: ReadonlySet<string>
-  listingId: string
-  listings: readonly ResaleListing[]
-  onNavigate: (path: AttendeePath) => void
-}
+  completedListingIds: ReadonlySet<string>;
+  listingId: string;
+  listings: readonly ResaleListing[];
+  onNavigate: (path: AttendeePath) => void;
+};
 
 export function ResaleListingPage({
   completedListingIds,
@@ -28,15 +28,15 @@ export function ResaleListingPage({
   listings,
   onNavigate,
 }: ResaleListingPageProps) {
-  const storedListing = getResaleListingById(listings, listingId)
+  const storedListing = getResaleListingById(listings, listingId);
   const listing = storedListing
     ? applyResaleSessionAvailability(storedListing, completedListingIds)
-    : undefined
+    : undefined;
   const goToMarketplace = (event?: MouseEvent<HTMLAnchorElement>) => {
-    if (event && !shouldUseClientNavigation(event)) return
-    event?.preventDefault()
-    onNavigate('/resale')
-  }
+    if (event && !shouldUseClientNavigation(event)) return;
+    event?.preventDefault();
+    onNavigate("/resale");
+  };
 
   if (!listing) {
     return (
@@ -44,11 +44,11 @@ export function ResaleListingPage({
         <div className="mx-auto max-w-[46rem] rounded-lg border border-line bg-surface p-8 text-center">
           <TicketIcon className="mx-auto h-12 w-12 text-coral" />
           <h1 className="mt-5 mb-0 font-body text-[clamp(2.8rem,6vw,5rem)] leading-[0.84] font-extrabold tracking-[-0.095em]">
-            Listing này không còn ở đây.
+            Vé bán lại này không còn ở đây.
           </h1>
           <p className="mx-auto mt-5 mb-0 max-w-[34rem] text-base leading-[1.65] text-ink-soft">
-            Đường dẫn có thể đã cũ hoặc listing không còn tồn tại. Quay lại chợ
-            để xem những chỗ đang có sẵn.
+            Đường dẫn có thể đã cũ hoặc vé không còn được bán. Quay lại chợ để
+            xem những chỗ đang có sẵn.
           </p>
           <button
             className="mt-7 min-h-12 rounded-md bg-blue px-5 font-extrabold text-paper hover:bg-blue-deep"
@@ -59,7 +59,7 @@ export function ResaleListingPage({
           </button>
         </div>
       </section>
-    )
+    );
   }
 
   return (
@@ -102,19 +102,19 @@ export function ResaleListingPage({
             </section>
           </div>
           <div className="sticky top-5 max-[1100px]:static max-[1100px]:mt-8">
-            {listing.ownerLabel === 'current-profile' && (
+            {listing.ownerLabel === "current-profile" && (
               <p className="mb-3 rounded-md border border-coral/40 bg-paper-deep px-4 py-3 text-center text-sm font-extrabold text-coral-dark">
-                ĐÂY LÀ LISTING CỦA BẠN
+                ĐÂY LÀ VÉ BẠN ĐANG BÁN
               </p>
             )}
             <ResalePurchaseSummary
               listing={listing}
               onNavigate={onNavigate}
-              showAction={listing.ownerLabel !== 'current-profile'}
+              showAction={listing.ownerLabel !== "current-profile"}
             />
-            {listing.listingStatus === 'withdrawn' && (
+            {listing.listingStatus === "withdrawn" && (
               <p className="mt-3 rounded-md bg-paper-deep px-4 py-3 text-center text-sm font-bold text-coral-dark">
-                Bạn đã rút listing này khỏi marketplace.
+                Bạn đã gỡ vé này khỏi danh sách bán lại.
               </p>
             )}
             <a
@@ -122,11 +122,11 @@ export function ResaleListingPage({
               href="/resale"
               onClick={goToMarketplace}
             >
-              Xem listing khác <ArrowUpRightIcon className="h-4 w-4" />
+              Xem vé khác <ArrowUpRightIcon className="h-4 w-4" />
             </a>
           </div>
         </div>
       </div>
     </>
-  )
+  );
 }

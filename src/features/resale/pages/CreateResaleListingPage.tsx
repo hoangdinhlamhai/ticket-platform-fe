@@ -21,9 +21,14 @@ function getApiError(error: unknown) {
   if (axios.isAxiosError<{ message?: string | string[] }>(error)) {
     const message = error.response?.data?.message;
     if (Array.isArray(message)) return message.join(" ");
+    if (message?.toLowerCase().includes("listing")) {
+      return message.toLowerCase().includes("already")
+        ? "Vé này đã có trong danh sách bán lại."
+        : "Không thể đăng bán vé lúc này. Vui lòng kiểm tra trạng thái vé và thử lại.";
+    }
     if (message) return message;
   }
-  return "Không thể đăng listing lúc này. Vui lòng thử lại.";
+  return "Không thể đăng bán vé lúc này. Vui lòng thử lại.";
 }
 
 export function CreateResaleListingPage({
@@ -107,7 +112,7 @@ export function CreateResaleListingPage({
       loadError ||
       (ticket
         ? ticket.resaleStatus === "listed"
-          ? "Vé này đã có listing đang hoạt động."
+          ? "Vé này đã có trong danh sách bán lại."
           : `Vé ở trạng thái ${ticket.ticketStatus} chưa đủ điều kiện đăng bán.`
         : "Không tìm thấy vé trong tài khoản của bạn.");
     return (

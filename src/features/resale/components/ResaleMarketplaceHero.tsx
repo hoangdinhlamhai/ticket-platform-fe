@@ -1,4 +1,7 @@
-import { SearchIcon, TicketIcon } from '../../../components/icons/TicketlyIcons'
+import {
+  SearchIcon,
+  TicketIcon,
+} from "../../../components/icons/TicketlyIcons";
 
 export function ResaleMarketplaceHero() {
   return (
@@ -23,8 +26,8 @@ export function ResaleMarketplaceHero() {
         <div className="relative max-[1100px]:mt-10">
           <SearchIcon className="h-10 w-10 text-mint" />
           <p className="mt-5 mb-0 max-w-[29rem] text-base leading-[1.7] text-story-copy">
-            Tìm listing từ người bán trong cộng đồng, xem rõ ghế và giá trọn gói
-            trước khi thanh toán qua Xendit.
+            Tìm vé bán lại từ người bán trong cộng đồng, xem rõ ghế và giá trọn
+            gói trước khi thanh toán qua Xendit.
           </p>
           <p className="mt-5 mb-0 inline-flex rounded-sm border border-mint/50 bg-mint px-3 py-2 text-xs font-extrabold tracking-[0.07em] text-pine">
             THANH TOÁN QUA XENDIT
@@ -32,5 +35,5 @@ export function ResaleMarketplaceHero() {
         </div>
       </div>
     </section>
-  )
+  );
 }

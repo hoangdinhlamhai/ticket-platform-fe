@@ -156,7 +156,7 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
                       : transaction?.status === "PAYMENT_REVIEW"
                         ? "Giao dịch cần được Ticketly hỗ trợ. Vui lòng liên hệ bộ phận hỗ trợ để được cập nhật."
                         : transaction
-                          ? "Thanh toán chưa được xác nhận. Listing sẽ được mở lại nếu phiên thanh toán thất bại hoặc hết hạn."
+                          ? "Thanh toán chưa được xác nhận. Vé sẽ được mở bán lại nếu phiên thanh toán thất bại hoặc hết hạn."
                           : "Đang truy vấn trạng thái giao dịch từ máy chủ."}
           </p>
         </header>

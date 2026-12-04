@@ -199,8 +199,8 @@ export function ResaleCheckoutPage({
           Không thể mở checkout này.
         </h1>
         <p className="mx-auto mt-5 mb-0 max-w-[38rem] text-base leading-[1.6] text-ink-soft">
-          Listing không tồn tại hoặc không còn khả dụng. Chưa có thanh toán nào
-          được tạo.
+          Vé bán lại không tồn tại hoặc không còn khả dụng. Chưa có thanh toán
+          nào được tạo.
         </p>
         <button
           className="mt-7 min-h-12 rounded-md bg-blue px-5 font-extrabold text-paper"

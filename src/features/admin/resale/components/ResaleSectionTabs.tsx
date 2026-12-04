@@ -1,7 +1,7 @@
 import type { AdminPath } from "../../../../routes/admin-route.ts";
 
 const tabs: readonly { label: string; path: AdminPath; id: string }[] = [
-  { id: "listings", label: "Tin đăng resale", path: "/admin/resale" },
+  { id: "listings", label: "Danh sách vé bán lại", path: "/admin/resale" },
   {
     id: "transactions",
     label: "Giao dịch resale",

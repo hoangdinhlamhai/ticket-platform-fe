@@ -895,7 +895,7 @@ export function AdminTicketPage({
                 )}
             />
             <RelatedList
-              title="Listing resale"
+              title="Vé bán lại"
               items={controller.workspace.resales
                 .filter((item) => item.ticketId === record.id)
                 .map(

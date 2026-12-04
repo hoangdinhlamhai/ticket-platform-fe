@@ -31,7 +31,7 @@ export function ResaleListingDetail({
   return (
     <section className="grid gap-6">
       <AdminPageHeader eyebrow="VẬN HÀNH · RESALE" title="Chi tiết tin đăng">
-        Thông tin listing được tải từ hệ thống. Giá niêm yết chỉ đọc.
+        Thông tin vé bán lại được tải từ hệ thống. Giá niêm yết chỉ đọc.
       </AdminPageHeader>
       <AdminBackButton onClick={() => navigate("/admin/resale")} />
       <article className="grid gap-6 rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-7">

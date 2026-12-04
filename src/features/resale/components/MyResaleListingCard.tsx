@@ -58,7 +58,7 @@ export function MyResaleListingCard({
             type="button"
             aria-expanded={detailsOpen}
             aria-controls={`resale-details-${listing.id}`}
-            aria-label={`${detailsOpen ? "Thu gọn" : "Xem"} trạng thái vé resale ${listing.eventTitle}`}
+            aria-label={`${detailsOpen ? "Thu gọn" : "Xem"} trạng thái vé bán lại ${listing.eventTitle}`}
             onClick={() => setDetailsOpen((open) => !open)}
           >
             <svg
@@ -85,7 +85,7 @@ export function MyResaleListingCard({
             type="button"
             onClick={() => onNavigate(`/resale/${listing.id}`)}
           >
-            Xem listing
+            Xem vé đang bán
           </button>
         ) : listing.sourceTicketId && status !== "sold" ? (
           <>
@@ -99,7 +99,7 @@ export function MyResaleListingCard({
             <p className="m-0 self-center text-sm text-ink-soft" role="status">
               {status === "reserved"
                 ? "Vé đang được giữ cho giao dịch. Mở chi tiết để theo dõi thanh toán và payout."
-                : "Listing đã rút khỏi chợ; vé vẫn thuộc về bạn."}
+                : "Vé đã được gỡ khỏi chợ và vẫn thuộc về bạn."}
             </p>
           </>
         ) : (
@@ -113,7 +113,7 @@ export function MyResaleListingCard({
             type="button"
             onClick={() => onWithdraw(listing.id)}
           >
-            Rút listing
+            Gỡ vé khỏi chợ
           </button>
         ) : null}
       </div>
@@ -165,7 +165,7 @@ export function MyResaleListingCard({
                     ? "Đang chờ người mua thanh toán."
                     : status === "sold"
                       ? "Vé đã được bán."
-                      : "Listing đã được rút."}
+                      : "Vé đã được gỡ khỏi chợ."}
             </p>
           )}
         </div>

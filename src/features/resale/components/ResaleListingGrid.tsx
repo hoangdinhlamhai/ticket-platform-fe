@@ -1,12 +1,12 @@
-import type { AttendeePath } from '../../../routes/attendee-route'
-import type { ResaleListing } from '../types/resale'
-import { ResaleListingCard } from './ResaleListingCard'
+import type { AttendeePath } from "../../../routes/attendee-route";
+import type { ResaleListing } from "../types/resale";
+import { ResaleListingCard } from "./ResaleListingCard";
 
 type ResaleListingGridProps = {
-  listings: readonly ResaleListing[]
-  onNavigate: (path: AttendeePath) => void
-  resetFilters: () => void
-}
+  listings: readonly ResaleListing[];
+  onNavigate: (path: AttendeePath) => void;
+  resetFilters: () => void;
+};
 
 export function ResaleListingGrid({
   listings,
@@ -20,7 +20,7 @@ export function ResaleListingGrid({
           Chưa tìm thấy chỗ ngồi phù hợp.
         </p>
         <p className="mx-auto mt-4 mb-0 max-w-[34rem] text-base leading-[1.6] text-ink-soft">
-          Thử mở rộng ngày, khoảng giá hoặc thành phố để tìm listing phù hợp.
+          Thử mở rộng ngày, khoảng giá hoặc thành phố để tìm vé bán lại phù hợp.
         </p>
         <button
           className="mt-6 min-h-11 rounded-md bg-blue px-5 text-sm font-extrabold text-paper hover:bg-blue-deep"
@@ -30,7 +30,7 @@ export function ResaleListingGrid({
           Xóa bộ lọc
         </button>
       </div>
-    )
+    );
   }
 
   return (
@@ -43,5 +43,5 @@ export function ResaleListingGrid({
         />
       ))}
     </div>
-  )
+  );
 }

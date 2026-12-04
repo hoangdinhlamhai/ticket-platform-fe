@@ -173,8 +173,8 @@ export function selectAdminDashboard(workspace: AdminWorkspace) {
       : []),
     ...reportedListings.map((item) => ({
       id: `listing-${item.id}`,
-      title: "Listing resale bị báo cáo",
-      description: "Cần xem xét listing và case liên quan.",
+      title: "Vé bán lại bị báo cáo",
+      description: "Cần xem xét vé bán lại và vụ việc liên quan.",
       path: "/admin/resale" as const,
       tone: "critical" as const,
     })),
@@ -214,9 +214,9 @@ export function selectAdminDashboard(workspace: AdminWorkspace) {
       detail: "Yêu cầu refund",
     },
     {
-      label: "Listing bị báo cáo",
+      label: "Vé bán lại bị báo cáo",
       value: reportedListings.length,
-      detail: "Listing resale",
+      detail: "Vé bán lại",
     },
   ];
   return {
