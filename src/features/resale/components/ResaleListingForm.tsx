@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import type { OwnedTicket } from "../../tickets";
 
 type Props = {
@@ -6,6 +7,8 @@ type Props = {
   accepted: boolean;
   isSubmitting?: boolean;
   error?: string;
+  policyTriggerRef: RefObject<HTMLButtonElement | null>;
+  onOpenPolicy: () => void;
   onPriceChange: (value: string) => void;
   onAcceptedChange: (value: boolean) => void;
   onSubmit: () => void;
@@ -17,6 +20,8 @@ export function ResaleListingForm({
   accepted,
   isSubmitting = false,
   error,
+  policyTriggerRef,
+  onOpenPolicy,
   onPriceChange,
   onAcceptedChange,
   onSubmit,
@@ -84,10 +89,17 @@ export function ResaleListingForm({
           checked={accepted}
           onChange={(event) => onAcceptedChange(event.target.checked)}
         />
-        <span>
-          Tôi đồng ý với điều khoản đăng bán và xác nhận thông tin vé chính xác.
-        </span>
+        <span>Tôi đã đọc và đồng ý với chính sách đăng bán vé.</span>
       </label>
+      <button
+        ref={policyTriggerRef}
+        className="mt-2 min-h-10 text-left text-sm font-bold text-blue-deep underline underline-offset-2 hover:text-blue"
+        type="button"
+        aria-haspopup="dialog"
+        onClick={onOpenPolicy}
+      >
+        Xem chính sách đăng bán vé
+      </button>
       <button
         className="mt-5 min-h-12 w-full rounded-md bg-coral px-5 font-extrabold text-paper disabled:opacity-40"
         type="submit"

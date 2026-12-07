@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AttendeePath } from "../../../routes/attendee-route";
 import { findMineById } from "../api/orderApi";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
+import { OrderPaymentCountdown } from "../components/OrderPaymentCountdown";
 import type { AttendeeOrderDetail } from "../types/order";
 import { formatTicketPrice } from "../../events";
 
@@ -15,6 +16,11 @@ export function OrderDetailPage({ orderId, onNavigate }: Props) {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const markOrderExpired = useCallback(() => {
+    setOrder((current) =>
+      current ? { ...current, status: "EXPIRED" } : current,
+    );
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -153,6 +159,13 @@ export function OrderDetailPage({ orderId, onNavigate }: Props) {
             </div>
           </div>
         </div>
+
+        <OrderPaymentCountdown
+          orderId={order.id}
+          status={order.status}
+          expiresAt={order.expiresAt}
+          onExpired={markOrderExpired}
+        />
 
         {order.tickets.length > 0 && (
           <div className="mt-7 rounded-lg border border-line bg-surface p-6">

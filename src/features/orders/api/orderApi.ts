@@ -4,6 +4,7 @@ import type {
   AttendeeOrderRecord,
   CreateOrderInput,
   CreateOrderResponse,
+  ExpireOrderResponse,
 } from "../types/order";
 
 export const createOrder = (input: CreateOrderInput) =>
@@ -15,4 +16,9 @@ export const findMine = () =>
 export const findMineById = (id: string) =>
   axiosClient.get<{ order: AttendeeOrderDetail }>(
     `/orders/${encodeURIComponent(id)}`,
+  );
+
+export const expireMine = (id: string) =>
+  axiosClient.post<ExpireOrderResponse>(
+    `/orders/${encodeURIComponent(id)}/expire`,
   );

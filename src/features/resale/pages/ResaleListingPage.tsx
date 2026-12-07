@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import {
   ArrowUpRightIcon,
   TicketIcon,
@@ -9,6 +9,7 @@ import {
 } from "../../../routes/attendee-route";
 import { applyResaleSessionAvailability } from "../helpers/apply-resale-session-availability";
 import { getResaleListingById } from "../helpers/get-resale-listing-by-id";
+import { findMyResaleListings } from "../api/resaleApi";
 import type { ResaleListing } from "../types/resale";
 import { ResaleListingHero } from "../components/ResaleListingHero";
 import { ResalePurchaseSummary } from "../components/ResalePurchaseSummary";
@@ -32,6 +33,45 @@ export function ResaleListingPage({
   const listing = storedListing
     ? applyResaleSessionAvailability(storedListing, completedListingIds)
     : undefined;
+  const [ownershipCheck, setOwnershipCheck] = useState<{
+    listingId: string;
+    status: "owner" | "other" | "error";
+  } | null>(null);
+  const currentListingId = listing?.id;
+  const currentOwnerLabel = listing?.ownerLabel;
+  const sellerOwnership =
+    currentOwnerLabel === "current-profile"
+      ? "owner"
+      : ownershipCheck && ownershipCheck.listingId === currentListingId
+        ? ownershipCheck.status
+        : "checking";
+
+  useEffect(() => {
+    if (!currentListingId || currentOwnerLabel === "current-profile") return;
+    let active = true;
+    const checkSellerOwnership = async () => {
+      try {
+        const { data } = await findMyResaleListings();
+        if (!active) return;
+        const isOwner = data.listings.some(
+          (sellerListing) => sellerListing.id === currentListingId,
+        );
+        setOwnershipCheck({
+          listingId: currentListingId,
+          status: isOwner ? "owner" : "other",
+        });
+      } catch {
+        if (active)
+          setOwnershipCheck({ listingId: currentListingId, status: "error" });
+      }
+    };
+
+    void checkSellerOwnership();
+    return () => {
+      active = false;
+    };
+  }, [currentListingId, currentOwnerLabel]);
+
   const goToMarketplace = (event?: MouseEvent<HTMLAnchorElement>) => {
     if (event && !shouldUseClientNavigation(event)) return;
     event?.preventDefault();
@@ -102,7 +142,7 @@ export function ResaleListingPage({
             </section>
           </div>
           <div className="sticky top-5 max-[1100px]:static max-[1100px]:mt-8">
-            {listing.ownerLabel === "current-profile" && (
+            {sellerOwnership === "owner" && (
               <p className="mb-3 rounded-md border border-coral/40 bg-paper-deep px-4 py-3 text-center text-sm font-extrabold text-coral-dark">
                 ĐÂY LÀ VÉ BẠN ĐANG BÁN
               </p>
@@ -110,8 +150,22 @@ export function ResaleListingPage({
             <ResalePurchaseSummary
               listing={listing}
               onNavigate={onNavigate}
-              showAction={listing.ownerLabel !== "current-profile"}
+              showAction={sellerOwnership === "other"}
             />
+            {sellerOwnership === "checking" && (
+              <p className="mt-3 rounded-md bg-paper-deep px-4 py-3 text-center text-sm text-ink-soft">
+                Đang kiểm tra thông tin người bán…
+              </p>
+            )}
+            {sellerOwnership === "error" && (
+              <p
+                className="mt-3 rounded-md border border-coral/40 bg-paper-deep px-4 py-3 text-center text-sm text-coral-dark"
+                role="alert"
+              >
+                Không thể xác minh người bán. Vui lòng tải lại trang trước khi
+                tiếp tục.
+              </p>
+            )}
             {listing.listingStatus === "withdrawn" && (
               <p className="mt-3 rounded-md bg-paper-deep px-4 py-3 text-center text-sm font-bold text-coral-dark">
                 Bạn đã gỡ vé này khỏi danh sách bán lại.

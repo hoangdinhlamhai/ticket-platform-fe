@@ -5,6 +5,7 @@ import type {
 } from "../../orders";
 import type { AttendeePath } from "../../../routes/attendee-route.ts";
 import { createOrder, findMineById } from "../../orders/api/orderApi";
+import { OrderPaymentCountdown } from "../../orders/components/OrderPaymentCountdown";
 import { getMe } from "../api/checkoutApi";
 import { PrimaryBuyerForm } from "../components/InfomationBuyerForm";
 import { PrimaryCheckoutSteps } from "../components/PrimaryCheckoutSteps";
@@ -27,6 +28,7 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
   const [error, setError] = useState("");
   const [paymentLinkUrl, setPaymentLinkUrl] = useState("");
   const [createdOrderId, setCreatedOrderId] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -119,6 +121,7 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
     setError("");
     setPaymentLinkUrl("");
     setCreatedOrderId(null);
+    setExpiresAt(null);
     try {
       const { data } = await createOrder({
         eventId: selection.eventId,
@@ -131,6 +134,7 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
             }),
       });
       setCreatedOrderId(data.orderId);
+      setExpiresAt(data.expiresAt);
       setPaymentLinkUrl(data.paymentLinkUrl);
       if (paymentTab && !paymentTab.closed) {
         try {
@@ -234,6 +238,13 @@ export function PrimaryCheckoutPage({ selection, onNavigate }: Props) {
                   ? "Đang chờ Xendit xác nhận thanh toán. Trang sẽ tự chuyển khi nhận được kết quả."
                   : "Trang thanh toán Xendit sẽ mở ở tab mới, bạn có thể quay lại trang này sau khi thanh toán."}
             </p>
+            {createdOrderId && expiresAt && (
+              <OrderPaymentCountdown
+                orderId={createdOrderId}
+                status="PENDING_PAYMENT"
+                expiresAt={expiresAt}
+              />
+            )}
           </div>
         </div>
       </div>

@@ -1,9 +1,10 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { AttendeePath } from "../../../routes/attendee-route";
 import { ResaleFilterPanel } from "../components/ResaleFilterPanel";
 import { ResaleListingGrid } from "../components/ResaleListingGrid";
 import { ResaleMarketplaceHero } from "../components/ResaleMarketplaceHero";
 import { ResaleMarketplaceToolbar } from "../components/ResaleMarketplaceToolbar";
+import { ResaleSellerPolicyDialog } from "../components/ResaleSellerPolicyDialog";
 import { applyResaleSessionAvailability } from "../helpers/apply-resale-session-availability";
 import { useResaleMarketplace } from "../hooks/use-resale-marketplace";
 import type { ResaleListing } from "../types/resale";
@@ -19,6 +20,8 @@ export function ResaleMarketplacePage({
   listings: sourceListings,
   onNavigate,
 }: ResaleMarketplacePageProps) {
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
+  const policyTriggerRef = useRef<HTMLButtonElement>(null);
   const listings = useMemo(
     () =>
       sourceListings
@@ -32,7 +35,15 @@ export function ResaleMarketplacePage({
 
   return (
     <>
-      <ResaleMarketplaceHero />
+      <ResaleMarketplaceHero
+        policyTriggerRef={policyTriggerRef}
+        onOpenPolicy={() => setIsPolicyOpen(true)}
+      />
+      <ResaleSellerPolicyDialog
+        open={isPolicyOpen}
+        onClose={() => setIsPolicyOpen(false)}
+        returnFocus={policyTriggerRef}
+      />
       <section
         className="py-[clamp(3.5rem,7vw,6.5rem)]"
         aria-label="Danh sách vé resale"

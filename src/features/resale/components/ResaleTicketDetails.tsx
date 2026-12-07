@@ -1,8 +1,8 @@
-import type { ResaleListing } from '../types/resale'
+import type { ResaleListing } from "../types/resale";
 
 type ResaleTicketDetailsProps = {
-  listing: ResaleListing
-}
+  listing: ResaleListing;
+};
 
 export function ResaleTicketDetails({ listing }: ResaleTicketDetailsProps) {
   return (
@@ -18,31 +18,31 @@ export function ResaleTicketDetails({ listing }: ResaleTicketDetailsProps) {
       </h2>
       <div className="mt-7 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line mobile:grid-cols-1">
         {[
-          ['Loại vé', listing.ticketType],
-          ['Khu vực', listing.section],
-          ['Hàng', listing.row ?? 'Không xếp hàng'],
+          ["Loại vé", listing.ticketType],
+          ["Khu vực", listing.section],
+          ["Hàng", listing.row ?? "Không xếp hàng"],
           [
-            'Ghế',
-            listing.seats.length ? listing.seats.join(', ') : 'Khu đứng tự do',
+            "Ghế",
+            listing.seats.length ? listing.seats.join(", ") : "Khu đứng tự do",
           ],
-          ['Số lượng', `${listing.quantity} vé`],
+          ["Số lượng", `${listing.quantity} vé`],
           [
-            'Hình thức',
-            listing.seatingType === 'assigned'
-              ? 'Ghế chỉ định'
-              : 'Vào khu tự do',
+            "Hình thức",
+            listing.seatingType === "assigned"
+              ? "Ghế chỉ định"
+              : "Vào khu tự do",
           ],
         ].map(([label, value]) => (
           <div key={label} className="bg-surface p-5">
             <span className="text-xs font-extrabold tracking-[0.07em] text-ink-soft">
-              {label.toLocaleUpperCase('vi')}
+              {label.toLocaleUpperCase("vi")}
             </span>
-            <strong className="mt-2 block text-lg font-extrabold text-ink">
+            <strong className="mt-2 block break-words text-lg font-extrabold text-ink">
               {value}
             </strong>
           </div>
         ))}
       </div>
     </section>
-  )
+  );
 }

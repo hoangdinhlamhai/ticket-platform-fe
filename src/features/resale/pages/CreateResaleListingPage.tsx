@@ -1,10 +1,11 @@
 import axios from "axios";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AttendeePath } from "../../../routes/attendee-route";
 import type { CustomerProfile } from "../../profile";
 import { findMine, toOwnedTicket, type OwnedTicket } from "../../tickets";
 import { ResaleListingForm } from "../components/ResaleListingForm";
 import { ResaleListingPreview } from "../components/ResaleListingPreview";
+import { ResaleSellerPolicyDialog } from "../components/ResaleSellerPolicyDialog";
 import { createResaleListing as createPreview } from "../helpers/create-resale-listing";
 import { createResaleListingRequest } from "../api/resaleApi";
 import type { ResaleListing } from "../types/resale";
@@ -43,8 +44,11 @@ export function CreateResaleListingPage({
   const [loadError, setLoadError] = useState("");
   const [price, setPrice] = useState("");
   const [accepted, setAccepted] = useState(false);
+  const [isPolicyOpen, setIsPolicyOpen] = useState(false);
+  const policyTriggerRef = useRef<HTMLButtonElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const closePolicy = useCallback(() => setIsPolicyOpen(false), []);
   const ticket = tickets.find((item) => item.id === ticketId) ?? loadedTicket;
 
   useEffect(() => {
@@ -91,7 +95,7 @@ export function CreateResaleListingPage({
         price: Number(resalePrice),
         termsAccepted: accepted,
       });
-      onPublish(data.listing);
+      onPublish({ ...data.listing, ownerLabel: "current-profile" });
     } catch (error) {
       setSubmitError(getApiError(error));
     } finally {
@@ -150,6 +154,8 @@ export function CreateResaleListingPage({
             accepted={accepted}
             isSubmitting={isSubmitting}
             error={submitError}
+            policyTriggerRef={policyTriggerRef}
+            onOpenPolicy={() => setIsPolicyOpen(true)}
             onPriceChange={setPrice}
             onAcceptedChange={setAccepted}
             onSubmit={() => void publish()}
@@ -163,6 +169,11 @@ export function CreateResaleListingPage({
             />
           </div>
         </div>
+        <ResaleSellerPolicyDialog
+          open={isPolicyOpen}
+          onClose={closePolicy}
+          returnFocus={policyTriggerRef}
+        />
       </div>
     </div>
   );

@@ -56,8 +56,13 @@ export type CreateOrderInput = {
 
 export type CreateOrderResponse = {
   orderId: string;
+  expiresAt: string;
   paymentSessionId: string;
   paymentLinkUrl: string;
+};
+
+export type ExpireOrderResponse = {
+  order: { id: string; status: string; expiresAt: string | null };
 };
 
 export type OrderMoney = number | string;
