@@ -5,7 +5,8 @@ export type RefundRequestMoney = number | string;
 
 export type RefundRequest = {
   id: string;
-  orderId: string;
+  orderId: string | null;
+  targetType: "ORDER" | "RESALE";
   amount: RefundRequestMoney;
   reason: string;
   status: RefundRequestStatus;
@@ -26,7 +27,13 @@ export type RefundRequest = {
       id: string;
       title: string;
     };
-  };
+  } | null;
+  resaleTransaction?: {
+    id: string;
+    status: string;
+    event: { tieuDe: string };
+    listing: { id: string };
+  } | null;
 };
 
 export type CreateRefundRequestInput = {

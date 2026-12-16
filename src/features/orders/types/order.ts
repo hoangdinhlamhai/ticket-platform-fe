@@ -140,6 +140,8 @@ export type AttendeeOrderDetail = Omit<
         paymentSessionId: string | null;
       })
     | null;
+  requiresAdminReview?: boolean;
+  refundStatus?: string | null;
   tickets: {
     id: string;
     status: string;

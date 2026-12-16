@@ -2,8 +2,10 @@ import { formatTicketPrice } from "../../events";
 import type { PrimaryCheckoutSelection } from "../../orders";
 type Props = { selection: PrimaryCheckoutSelection };
 export function PrimaryPurchaseSummary({ selection }: Props) {
-  const total =
+  const subtotal =
     selection.totalPrice ?? selection.unitPrice * selection.quantity;
+  const serviceFee = Math.round(subtotal * 0.05);
+  const total = subtotal + serviceFee;
   return (
     <aside className="rounded-lg bg-pine p-5 text-paper">
       <p className="m-0 text-xs font-extrabold tracking-[0.1em] text-mint">
@@ -37,14 +39,28 @@ export function PrimaryPurchaseSummary({ selection }: Props) {
         )}
       </dl>
       <div className="mt-5 border-t border-paper/25 pt-5">
-        <p className="flex items-end justify-between gap-4">
+        <dl className="space-y-2 text-sm">
+          <div className="flex justify-between gap-4">
+            <dt className="text-story-copy">Tiền vé</dt>
+            <dd className="m-0 font-bold">{formatTicketPrice(subtotal)}</dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-story-copy">
+              Phí nền tảng và cổng thanh toán (5%)
+            </dt>
+            <dd className="m-0 text-right font-bold">
+              {formatTicketPrice(serviceFee)}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-4 flex items-end justify-between gap-4">
           <span className="text-story-copy">Tổng thanh toán</span>
           <strong className="text-2xl text-poster-yellow">
             {formatTicketPrice(total)}
           </strong>
         </p>
-        <p className="mt-2 text-xs text-story-copy">
-          Không có phí dịch vụ trong prototype.
+        <p className="mb-0 mt-2 text-xs text-story-copy">
+          Phí 5% bao gồm phí nền tảng và phí cổng thanh toán.
         </p>
       </div>
     </aside>

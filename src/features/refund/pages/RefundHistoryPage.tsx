@@ -4,6 +4,9 @@ import { BookOpenCheck } from "lucide-react";
 import type { AttendeePath } from "../../../routes/attendee-route";
 import { findMine as findOrders } from "../../orders/api/orderApi";
 import type { AttendeeOrderRecord } from "../../orders/types/order";
+import { OrderStatusBadge } from "../../orders/components/OrderStatusBadge";
+import { formatTicketPrice } from "../../events";
+import { createResaleRefundRequest } from "../../resale/api/resaleApi";
 import { createRefundRequest, findMyRefundRequests } from "../api/refundApi";
 import {
   RefundRequestForm,
@@ -26,10 +29,12 @@ function getEligibleOrders(orders: readonly AttendeeOrderRecord[]) {
   return orders
     .filter(
       (order) =>
-        order.source === "PRIMARY" && order.refundEligibility?.eligible,
+        (order.source === "PRIMARY" && order.refundEligibility?.eligible) ||
+        (order.source === "RESALE" && order.canRequestRefund),
     )
     .map((order) => ({
       id: order.id,
+      source: order.source,
       eventTitle: order.event.title,
       eventStartAt: order.event.startAt,
       items: order.items.map((item) => ({
@@ -88,7 +93,7 @@ export function RefundHistoryPage({ onNavigate }: Props) {
   }, [reloadKey]);
 
   const eligibleOrders = getEligibleOrders(orders);
-  const primaryOrders = orders.filter((order) => order.source === "PRIMARY");
+  const refundCheckOrders = orders;
 
   const handleCreateRequest = async (
     order: RefundEligibleOrder,
@@ -98,6 +103,26 @@ export function RefundHistoryPage({ onNavigate }: Props) {
     setSubmitError("");
 
     try {
+      if (order.source === "RESALE") {
+        await createResaleRefundRequest(order.id, reason);
+        setOrders((current) =>
+          current.map((currentOrder) =>
+            currentOrder.id === order.id
+              ? {
+                  ...currentOrder,
+                  canRequestRefund: false,
+                  refundStatus: "PENDING",
+                }
+              : currentOrder,
+          ),
+        );
+        setSelectedOrder(null);
+        setNotice(
+          "Yêu cầu đã được gửi. Bạn có thể theo dõi tiến trình tại đây.",
+        );
+        setReloadKey((key) => key + 1);
+        return;
+      }
       const { data } = await createRefundRequest(order.id, { reason });
       setRequests((current) => [data.refund, ...current]);
       const refundReason =
@@ -242,13 +267,14 @@ export function RefundHistoryPage({ onNavigate }: Props) {
                   >
                     Kiểm tra điều kiện hoàn tiền
                   </h2>
-                  {primaryOrders.length ? (
+                  {refundCheckOrders.length ? (
                     <div className="space-y-3">
-                      {primaryOrders.map((order) => {
+                      {refundCheckOrders.map((order) => {
                         const eligibleOrder = eligibleOrders.find(
                           (item) => item.id === order.id,
                         );
                         const eligibility = order.refundEligibility;
+                        const isResaleOrder = order.source === "RESALE";
 
                         return (
                           <article
@@ -260,9 +286,25 @@ export function RefundHistoryPage({ onNavigate }: Props) {
                                 {order.event.title}
                               </h3>
                               <p className="mt-1 mb-0 text-sm text-ink-soft">
-                                Đơn {order.id.slice(0, 8)} · {order.status}
+                                Đơn {order.id.slice(0, 8)}
                               </p>
-                              {eligibility?.eligible ? null : (
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <OrderStatusBadge status={order.status} />
+                                <span className="text-sm text-ink-soft">
+                                  {order.items.reduce(
+                                    (total, item) => total + item.quantity,
+                                    0,
+                                  )}{" "}
+                                  vé · {formatTicketPrice(order.total)}
+                                </span>
+                              </div>
+                              {isResaleOrder ? (
+                                <p className="mt-2 mb-0 text-sm leading-6 text-ink-soft">
+                                  <span className="font-bold text-coral-dark">
+                                    Đơn resale
+                                  </span>
+                                </p>
+                              ) : eligibility?.eligible ? null : (
                                 <p className="mt-2 mb-0 text-sm leading-6 text-ink-soft">
                                   {eligibility?.message ??
                                     "Chưa thể kiểm tra điều kiện hoàn tiền cho đơn hàng này."}

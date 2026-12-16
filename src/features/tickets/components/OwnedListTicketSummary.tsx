@@ -26,6 +26,8 @@ function getStatusClass(status: OwnedTicket["status"]) {
     : "border-blue/50 bg-paper text-blue-deep";
 }
 function resaleLabel(ticket: OwnedTicket) {
+  if (ticket.source === "resale")
+    return "Mua từ chợ resale · Không thể bán lại";
   if (ticket.resaleStatus === "listed") return "Đang đăng bán";
   if (ticket.resaleStatus === "sold") return "Đã bán";
   return null;
@@ -46,7 +48,7 @@ export function OwnedListTicketSummary({
       className="bg-paper-deep py-[clamp(3.5rem,7vw,6.5rem)]"
       aria-labelledby="owned-tickets-title"
     >
-      <div className="attendee-container grid grid-cols-[minmax(16rem,0.66fr)_minmax(0,1.34fr)] gap-8 max-[1100px]:block">
+      <div className="attendee-container grid grid-cols-[minmax(16rem,0.66fr)_minmax(0,1.34fr)] items-start gap-8 max-[1100px]:block">
         <div className="relative overflow-hidden rounded-lg bg-pine p-6 text-paper max-[1100px]:mb-10">
           <div
             className="absolute -top-12 -right-10 h-40 w-40 rounded-full border-[1.15rem] border-poster-yellow"

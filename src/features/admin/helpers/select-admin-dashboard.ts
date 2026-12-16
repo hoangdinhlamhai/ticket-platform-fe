@@ -157,7 +157,6 @@ export function selectAdminDashboard(workspace: AdminWorkspace) {
       priorityWeight[left.priority] - priorityWeight[right.priority] ||
       left.createdAt.localeCompare(right.createdAt),
   );
-  const reportedListings = workspace.resales.filter((item) => item.reported);
   const alerts: readonly AdminAlert[] = [
     ...(workspace.refunds.filter((item) => item.status === "requested")
       .length >= 1
@@ -171,13 +170,6 @@ export function selectAdminDashboard(workspace: AdminWorkspace) {
           },
         ]
       : []),
-    ...reportedListings.map((item) => ({
-      id: `listing-${item.id}`,
-      title: "Vé bán lại bị báo cáo",
-      description: "Cần xem xét vé bán lại và vụ việc liên quan.",
-      path: "/admin/resale" as const,
-      tone: "critical" as const,
-    })),
     ...heldPayouts.map((item) => ({
       id: `payout-${item.id}`,
       title: "Payout đang bị giữ",
@@ -212,11 +204,6 @@ export function selectAdminDashboard(workspace: AdminWorkspace) {
         (item) => item.status === "requested" || item.status === "under_review",
       ).length,
       detail: "Yêu cầu refund",
-    },
-    {
-      label: "Vé bán lại bị báo cáo",
-      value: reportedListings.length,
-      detail: "Vé bán lại",
     },
   ];
   return {

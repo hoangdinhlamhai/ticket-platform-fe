@@ -123,10 +123,16 @@ export function AdminApplication({
     page = <AdminUserDetailPage userId={userId} navigate={navigate} />;
   else if (route === "events-all")
     page = <AdminEventsPage navigate={navigatePage} />;
-  else if (["orders", "payments", "refunds"].includes(route))
+  else if (
+    ["orders", "payments", "refunds", "payment-recovery"].includes(route)
+  )
     page = (
       <AdminTransactionsPage
-        route={route as "orders" | "payments" | "refunds"}
+        route={
+          route === "payment-recovery"
+            ? "recovery"
+            : (route as "orders" | "payments" | "refunds")
+        }
         navigate={navigate}
       />
     );
@@ -140,14 +146,6 @@ export function AdminApplication({
       <AdminResaleListingDetailPage
         listingId={resaleListingId}
         navigate={navigate}
-      />
-    );
-  else if (route === "resale-complaints")
-    page = (
-      <AdminCaseListPage
-        controller={workspace}
-        navigate={navigatePage}
-        subjectTypeFilter="resale"
       />
     );
   else if (route === "cases")
@@ -206,13 +204,7 @@ export function AdminApplication({
                 ? "resale-transactions"
                 : route === "resale-listing-detail"
                   ? "resale"
-                  : route === "case-detail" &&
-                      workspace.workspace.cases.some(
-                        (item) =>
-                          item.id === caseId && item.subjectType === "resale",
-                      )
-                    ? "resale-complaints"
-                    : route
+                  : route
       }
       notice={getOperationNotice(workspace.lastOperation)}
       onAcknowledgeNotice={workspace.clearLastOperation}

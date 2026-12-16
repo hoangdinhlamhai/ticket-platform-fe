@@ -24,6 +24,11 @@ function formatMoney(value: number | string) {
 
 export function RefundRequestCard({ request, onNavigate }: Props) {
   const status = refundStatusPresentation[request.status];
+  const eventTitle =
+    request.resaleTransaction?.event.tieuDe ??
+    request.order?.event.title ??
+    "Yêu cầu hoàn tiền";
+  const subjectId = request.orderId ?? request.resaleTransaction?.id ?? "—";
 
   return (
     <article className="rounded-lg border border-line bg-surface p-5 sm:p-6">
@@ -35,11 +40,13 @@ export function RefundRequestCard({ request, onNavigate }: Props) {
             {status.label}
           </span>
           <h3 className="mt-3 mb-0 font-body text-2xl font-extrabold tracking-[-0.055em] text-pine sm:text-3xl">
-            {request.order.event.title}
+            {eventTitle}
           </h3>
           <p className="mt-2 mb-0 text-sm text-ink-soft">
-            Đơn hàng{" "}
-            <span className="font-bold text-ink">{request.orderId}</span>
+            {request.targetType === "RESALE"
+              ? "Giao dịch resale "
+              : "Đơn hàng "}
+            <span className="font-bold text-ink">{subjectId}</span>
           </p>
         </div>
         <div className="min-w-32 text-left sm:text-right">

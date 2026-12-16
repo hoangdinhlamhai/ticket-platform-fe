@@ -17,6 +17,7 @@ type TicketApiRecord = {
   ticketType: { id: string; name: string };
   originalPrice: number;
   resaleStatus: OwnedTicket["resaleStatus"];
+  source: OwnedTicket["source"];
   seat: { id: string; number: string; row: string } | null;
   order: { id: string; payment: { paidAt: string | null } | null };
 };
@@ -59,7 +60,7 @@ export function toOwnedTicket(
     status:
       startAt.getTime() > Date.now() ? "Sắp diễn ra" : "Sẵn sàng check-in",
     ticketStatus: ticket.status,
-    source: "primary",
+    source: ticket.source,
     orderId: ticket.order.id,
     credentialStatus: "pending",
     resaleStatus: ticket.resaleStatus,
@@ -78,8 +79,7 @@ export function toOwnedTicket(
       },
       {
         label: "Check-in tại sự kiện",
-        detail:
-          "Thông tin QR check-in sẽ khả dụng khi backend phát hành credential.",
+        detail: "Mã QR vé sẽ được dùng khi check-in tại sự kiện.",
         state: "future",
       },
     ],

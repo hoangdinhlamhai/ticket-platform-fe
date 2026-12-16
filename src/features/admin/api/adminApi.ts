@@ -189,3 +189,9 @@ export const retryResalePayout = (id: string, bankAccountId: string) =>
     `/admin/resale/transactions/${encodeURIComponent(id)}/payout/retry`,
     { bankAccountId },
   );
+
+export const reconcileResalePayout = (id: string, providerPayoutId: string) =>
+  axiosClient.post<{ transaction: ResaleTransaction }>(
+    `/admin/resale/transactions/${encodeURIComponent(id)}/payout/reconcile`,
+    { providerPayoutId },
+  );

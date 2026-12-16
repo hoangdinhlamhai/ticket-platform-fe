@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 
 export type RefundEligibleOrder = {
   id: string;
+  source?: "PRIMARY" | "RESALE";
   eventTitle: string;
   eventStartAt: string;
   items: readonly { ticketTypeName: string; quantity: number }[];

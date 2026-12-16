@@ -41,6 +41,9 @@ type Props = {
   retrying: boolean;
   retryMessage: string;
   retryPayout: () => Promise<void>;
+  providerPayoutId: string;
+  setProviderPayoutId: (id: string) => void;
+  reconcilePayout: () => Promise<void>;
   restrictedFailure: boolean;
 };
 
@@ -56,6 +59,9 @@ export function ResaleTransactionDetail({
   retrying,
   retryMessage,
   retryPayout,
+  providerPayoutId,
+  setProviderPayoutId,
+  reconcilePayout,
   restrictedFailure,
 }: Props) {
   if ((!detail || detailId !== transactionId) && !error)
@@ -160,7 +166,11 @@ export function ResaleTransactionDetail({
             </section>
           </div>
           {detail.payout.status === "FAILED" ||
-          detail.payout.status === "REVERSED" ? (
+          detail.payout.status === "REVERSED" ||
+          (detail.status === "PAID" &&
+            !detail.payout.referenceId &&
+            !detail.payout.providerPayoutId &&
+            Boolean(detail.payout.failureReason)) ? (
             <section className="grid gap-3 rounded-lg border border-line bg-surface p-5">
               <h2 className="m-0 text-lg font-bold">Xử lý payout thất bại</h2>
               <p className="m-0 text-sm text-ink-soft">
@@ -213,6 +223,39 @@ export function ResaleTransactionDetail({
                   {retryMessage}
                 </p>
               ) : null}
+            </section>
+          ) : null}
+          {detail.payout.referenceId && !detail.payout.providerPayoutId ? (
+            <section className="grid gap-3 rounded-lg border border-warning/40 bg-warning/10 p-5">
+              <h2 className="m-0 text-lg font-bold">
+                Đối soát payout đang chờ xác nhận
+              </h2>
+              <p className="m-0 text-sm text-ink-soft">
+                Dùng mã tham chiếu này để tìm payout trong Xendit, sau đó nhập
+                ID payout để đối soát. Không tạo payout mới trong lúc chưa rõ
+                kết quả.
+              </p>
+              {label("Mã tham chiếu Xendit", detail.payout.referenceId)}
+              <div className="flex flex-wrap items-end gap-3">
+                <label className="grid gap-1 text-sm font-semibold">
+                  ID payout từ Xendit
+                  <input
+                    className="min-h-11 min-w-64 rounded border border-line bg-surface px-3"
+                    value={providerPayoutId}
+                    onChange={(event) =>
+                      setProviderPayoutId(event.target.value)
+                    }
+                  />
+                </label>
+                <button
+                  className="min-h-11 rounded-md bg-coral px-4 font-extrabold text-paper disabled:opacity-50"
+                  type="button"
+                  disabled={retrying || !providerPayoutId.trim()}
+                  onClick={() => void reconcilePayout()}
+                >
+                  Đối soát payout
+                </button>
+              </div>
             </section>
           ) : null}
           <section className="rounded-lg border border-line bg-surface p-5">

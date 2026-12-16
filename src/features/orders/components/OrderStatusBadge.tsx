@@ -7,6 +7,10 @@ const statusPresentation: Record<string, { label: string; style: string }> = {
     label: "\u0110\u00e3 chuy\u1ec3n v\u00e9",
     style: "border-success/40 bg-mint text-success",
   },
+  PAYMENT_REVIEW: {
+    label: "Đang xác minh thanh toán",
+    style: "border-blue/40 bg-google-hover text-blue-deep",
+  },
   PENDING_PAYMENT: {
     label: "Chờ thanh toán",
     style: "border-blue/40 bg-google-hover text-blue-deep",

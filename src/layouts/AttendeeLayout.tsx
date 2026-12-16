@@ -15,7 +15,7 @@ type AttendeeLayoutProps = {
   notice: string;
   onLogout: () => Promise<void>;
   onNavigate: (path: AttendeePath) => void;
-  onNavigateToOrganizer: () => void;
+  onNavigateToOrganizerHome: () => void;
   onRetryAuth: () => Promise<void>;
   profileName: string;
 };
@@ -30,7 +30,7 @@ export function AttendeeLayout({
   notice,
   onLogout,
   onNavigate,
-  onNavigateToOrganizer,
+  onNavigateToOrganizerHome,
   onRetryAuth,
   profileName,
 }: AttendeeLayoutProps) {
@@ -48,7 +48,7 @@ export function AttendeeLayout({
         authenticatedUser={authenticatedUser}
         onLogout={onLogout}
         onNavigate={onNavigate}
-        onNavigateToOrganizer={onNavigateToOrganizer}
+        onNavigateToOrganizerHome={onNavigateToOrganizerHome}
         profileName={profileName}
       />
       {authError ? (

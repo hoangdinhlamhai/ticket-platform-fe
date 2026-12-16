@@ -20,9 +20,9 @@ export type AdminRoute =
   | "categories"
   | "events-all"
   | "payments"
+  | "payment-recovery"
   | "resale-transactions"
   | "resale-transaction-detail"
-  | "resale-complaints"
   | "not-found";
 
 export type AdminPath =
@@ -44,8 +44,8 @@ export type AdminPath =
   | "/admin/categories"
   | "/admin/events"
   | "/admin/payments"
+  | "/admin/payment-recovery"
   | "/admin/resale/transactions"
-  | "/admin/resale/complaints"
   | `/admin/resale/transactions/${string}`
   | `/admin/events/${string}/review`
   | `/admin/events/${string}/details`
@@ -66,8 +66,8 @@ const staticRoutes: Readonly<Record<string, AdminRoute>> = {
   "/admin/categories": "categories",
   "/admin/events": "events-all",
   "/admin/payments": "payments",
+  "/admin/payment-recovery": "payment-recovery",
   "/admin/resale/transactions": "resale-transactions",
-  "/admin/resale/complaints": "resale-complaints",
 };
 
 function normalizePath(pathname: string) {

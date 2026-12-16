@@ -10,6 +10,10 @@ import { TicketStatusHero } from "../components/detail-ticket/TicketStatusHero";
 import { TicketStatusPage } from "./TicketStatusPage";
 import type { OwnedTicket } from "../types/ticket";
 import { findMine, findMineOrders, toOwnedTicket } from "../api/ticketApi";
+import {
+  findMyResaleSales,
+  type ResaleTransaction,
+} from "../../resale/api/resaleApi";
 
 type DetailTicketPageProps = {
   onNavigate: (path: AttendeePath) => void;
@@ -23,6 +27,8 @@ export function DetailTicketPage({
   ticketId,
 }: DetailTicketPageProps) {
   const [ticket, setTicket] = useState<OwnedTicket>();
+  const [soldTransaction, setSoldTransaction] =
+    useState<ResaleTransaction | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -30,20 +36,33 @@ export function DetailTicketPage({
     const loadTicket = async () => {
       setIsLoading(true);
       setTicket(undefined);
+      setSoldTransaction(null);
       try {
-        const [ticketResponse, orderResponse] = await Promise.all([
-          findMine(),
-          findMineOrders(),
-        ]);
+        const ticketResponse = await findMine();
         if (!active) return;
         const record = ticketResponse.data.tickets.find(
           (item) => item.id === ticketId,
         );
-        setTicket(
-          record ? toOwnedTicket(record, orderResponse.data.orders) : undefined,
+        if (record) {
+          const orderResponse = await findMineOrders();
+          if (!active) return;
+          setTicket(toOwnedTicket(record, orderResponse.data.orders));
+          return;
+        }
+
+        const salesResponse = await findMyResaleSales();
+        if (!active) return;
+        const soldRecord = salesResponse.data.transactions.find(
+          (transaction) =>
+            transaction.ticketId === ticketId &&
+            ["PAID", "COMPLETED"].includes(transaction.status),
         );
+        setSoldTransaction(soldRecord ?? null);
       } catch {
-        if (active) setTicket(undefined);
+        if (active) {
+          setTicket(undefined);
+          setSoldTransaction(null);
+        }
       } finally {
         if (active) setIsLoading(false);
       }
@@ -76,7 +95,13 @@ export function DetailTicketPage({
     );
   }
 
-  if (!ticket) return <TicketStatusPage onBack={goToTickets} />;
+  if (!ticket)
+    return (
+      <TicketStatusPage
+        onBack={goToTickets}
+        soldTransaction={soldTransaction}
+      />
+    );
 
   return (
     <>

@@ -14,9 +14,7 @@ type Props = {
   onNavigate: (path: AttendeePath) => void;
 };
 
-const ticketTransferredStatuses = new Set(["COMPLETED"]);
-
-const transactionIsPendingTransfer = (status: string) => status === "PAID";
+const ticketTransferredStatuses = new Set(["PAID", "COMPLETED", "REFUNDED"]);
 const payoutFailureStatuses = new Set(["FAILED", "REVERSED", "REJECTED"]);
 
 const transactionStatusLabel: Record<string, string> = {
@@ -59,6 +57,8 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
           ["PENDING_PAYMENT", "PAID", "PAYOUT_PROCESSING"].includes(
             data.transaction.status,
           ) ||
+          (data.transaction.status === "EXPIRED" &&
+            !data.transaction.refundStatus) ||
           ["PENDING", "PROCESSING"].includes(
             data.transaction.refundStatus ?? "",
           )
@@ -84,25 +84,22 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
       payoutFailureStatuses.has(transaction.payoutStatus ?? ""));
   const waitingForPayout =
     transaction !== null &&
-    (transactionIsPendingTransfer(transaction.status) ||
-      transaction.status === "PAYOUT_PROCESSING");
-  const payoutSucceededWithoutTransfer =
-    transaction?.status === "PAID" && transaction.payoutStatus === "SUCCEEDED";
+    transaction.status === "PAID" &&
+    transaction.payoutStatus !== "SUCCEEDED" &&
+    !payoutFailed;
   const title = transferred
     ? "Vé resale đã thuộc về bạn."
     : transaction?.status === "PENDING_PAYMENT"
       ? "Đang xác nhận thanh toán."
-      : payoutFailed
-        ? "Thanh toán đã nhận, payout chưa thành công."
-        : payoutSucceededWithoutTransfer
-          ? "Thanh toán đã xong, cần hỗ trợ chuyển vé."
-          : waitingForPayout
-            ? "Đã thanh toán, đang chờ hoàn tất chuyển vé."
-            : transaction?.status === "PAYMENT_REVIEW"
-              ? "Giao dịch đang được Ticketly hỗ trợ."
-              : transaction
-                ? "Thanh toán chưa hoàn tất."
-                : "Đang tải giao dịch.";
+      : transaction?.status === "EXPIRED" && !transaction.refundStatus
+        ? "Phiên thanh toán đã hết hạn nhưng chưa nhận được xác nhận từ Xendit. Chúng tôi đang gửi giao dịch cho Admin kiểm tra; vui lòng theo dõi Lịch sử hoàn tiền trong 24 giờ. Nếu đã bị trừ tiền, khoản tiền sẽ được hoàn lại sau khi xác minh."
+        : transaction?.refundStatus === "PENDING"
+          ? "Yêu cầu hoàn tiền đã được gửi cho Admin xử lý. Vui lòng theo dõi Lịch sử hoàn tiền trong 24 giờ."
+          : transaction?.status === "PAYMENT_REVIEW"
+            ? "Giao dịch đang được Ticketly hỗ trợ."
+            : transaction
+              ? "Thanh toán chưa hoàn tất."
+              : "Đang tải giao dịch.";
 
   const requestRefund = async () => {
     if (!transaction) return;
@@ -128,15 +125,7 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
         <header className="mt-10 text-center">
           <TicketIcon className="mx-auto h-12 w-12 text-coral" />
           <p className="mt-5 text-xs font-extrabold tracking-[0.12em] text-success">
-            {transferred
-              ? "ĐÃ CHUYỂN VÉ"
-              : payoutFailed
-                ? "PAYOUT CHƯA THÀNH CÔNG"
-                : payoutSucceededWithoutTransfer
-                  ? "PAYOUT THÀNH CÔNG · ĐANG KIỂM TRA CHUYỂN VÉ"
-                  : waitingForPayout
-                    ? "ĐÃ THANH TOÁN · ĐANG CHỜ PAYOUT"
-                    : "TRẠNG THÁI GIAO DỊCH"}
+            {transferred ? "ĐÃ CHUYỂN VÉ" : "TRẠNG THÁI GIAO DỊCH"}
           </p>
           <h1 className="mt-4 font-body text-[clamp(3rem,7vw,6rem)] leading-[0.84] font-extrabold tracking-[-0.1em]">
             {title}
@@ -144,20 +133,17 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
           <p className="mx-auto mt-5 max-w-[42rem] leading-[1.7] text-ink-soft">
             {transaction?.status === "PENDING_PAYMENT"
               ? "Xendit đang gửi kết quả thanh toán. Trang sẽ tự cập nhật khi nhận được xác nhận."
-              : payoutFailed
-                ? (transaction?.buyerPayoutMessage ??
-                  "Thanh toán đã được ghi nhận nhưng payout chưa thành công. Vé vẫn thuộc về người bán cho đến khi payout được xử lý.")
-                : payoutSucceededWithoutTransfer
-                  ? "Xendit đã xác nhận payout nhưng hệ thống chưa thể hoàn tất chuyển vé tự động. Ticketly đang kiểm tra giao dịch."
+              : transferred
+                ? payoutFailed
+                  ? "Vé đã chuyển cho bạn sau khi thanh toán thành công. Payout người bán chưa thành công và đã được chuyển Admin xử lý."
                   : waitingForPayout
-                    ? "Thanh toán của bạn đã được xác nhận. Hệ thống đang chờ Xendit chuyển tiền thành công cho người bán; vé sẽ được chuyển sang tài khoản của bạn ngay sau đó. Trang sẽ tự cập nhật trạng thái."
-                    : transferred
-                      ? "Quyền sở hữu vé đã được cập nhật sau khi Xendit xác nhận khoản thanh toán."
-                      : transaction?.status === "PAYMENT_REVIEW"
-                        ? "Giao dịch cần được Ticketly hỗ trợ. Vui lòng liên hệ bộ phận hỗ trợ để được cập nhật."
-                        : transaction
-                          ? "Thanh toán chưa được xác nhận. Vé sẽ được mở bán lại nếu phiên thanh toán thất bại hoặc hết hạn."
-                          : "Đang truy vấn trạng thái giao dịch từ máy chủ."}
+                    ? "Vé đã chuyển cho bạn. Payout người bán sẽ được xử lý sau khi sự kiện kết thúc."
+                    : "Quyền sở hữu vé đã được cập nhật sau khi thanh toán thành công."
+                : transaction?.status === "PAYMENT_REVIEW"
+                  ? "Giao dịch đang được Ticketly hỗ trợ. Vui lòng liên hệ bộ phận hỗ trợ để được cập nhật."
+                  : transaction
+                    ? "Thanh toán chưa được xác nhận. Vé sẽ được mở bán lại nếu phiên thanh toán thất bại hoặc hết hạn."
+                    : "Đang truy vấn trạng thái giao dịch từ máy chủ."}
           </p>
         </header>
 
@@ -165,13 +151,7 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
           <section className="mt-10 overflow-hidden rounded-lg border border-line bg-surface">
             <div className="bg-pine p-6 text-paper">
               <p className="text-xs font-extrabold tracking-[0.1em] text-mint">
-                {transferred
-                  ? "VÉ RESALE ĐÃ ĐƯỢC CHUYỂN"
-                  : payoutFailed
-                    ? "PAYOUT CHƯA THÀNH CÔNG"
-                    : waitingForPayout
-                      ? "ĐANG CHỜ XÁC NHẬN PAYOUT"
-                      : "GIAO DỊCH RESALE"}
+                {transferred ? "VÉ RESALE ĐÃ ĐƯỢC CHUYỂN" : "GIAO DỊCH RESALE"}
               </p>
               <h2 className="mt-3 font-body text-5xl font-extrabold tracking-[-0.09em]">
                 {transaction.eventTitle}

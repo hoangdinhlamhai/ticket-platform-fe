@@ -143,10 +143,33 @@ export function MyResaleListingCard({
                   {refundStatusLabel(transaction.refundStatus)}
                 </p>
               ) : null}
-              {transaction.status === "PAID" ? (
+              {["PAID", "COMPLETED"].includes(transaction.status) ? (
                 <p className="m-0 text-ink-soft">
-                  Vé vẫn thuộc về bạn cho đến khi payout được Xendit xác nhận
-                  thành công.
+                  {transaction.buyer ? (
+                    <>
+                      Người mua: {transaction.buyer.name} ·{" "}
+                      <a
+                        className="font-semibold text-blue-deep underline"
+                        href={"mailto:" + transaction.buyer.email}
+                      >
+                        {transaction.buyer.email}
+                      </a>
+                      {transaction.buyer.phone ? (
+                        <>
+                          {" · "}
+                          <a
+                            className="font-semibold text-blue-deep underline"
+                            href={"tel:" + transaction.buyer.phone}
+                          >
+                            {transaction.buyer.phone}
+                          </a>
+                        </>
+                      ) : null}
+                      .{" "}
+                    </>
+                  ) : null}
+                  Vé đã chuyển cho người mua sau khi thanh toán thành công. Tiền
+                  bán sẽ được xử lý payout sau khi sự kiện kết thúc.
                   {["FAILED", "REVERSED", "REJECTED"].includes(
                     transaction.payoutStatus ?? "",
                   )

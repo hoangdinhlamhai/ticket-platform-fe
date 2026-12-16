@@ -29,6 +29,11 @@ export type ResaleTransaction = {
   canRequestRefund: boolean;
   refundStatus: string | null;
   payoutBankAccountId: string | null;
+  buyer?: {
+    name: string;
+    email: string;
+    phone: string | null;
+  } | null;
   isSeller: boolean;
   isBuyer: boolean;
 };

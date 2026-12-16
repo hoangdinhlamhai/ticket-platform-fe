@@ -1,5 +1,6 @@
 import type { AttendeeUser } from "../features/auth";
 import type { AuthStatus } from "../features/auth/hooks/useAuth.ts";
+import { LayoutDashboard } from "lucide-react";
 import { TicketIcon, TicketlyMark } from "../components/icons/TicketlyIcons";
 import { getProfileInitials } from "../features/profile/profile-utils";
 import {
@@ -16,7 +17,7 @@ type AttendeeHeaderProps = {
   authenticatedUser: AttendeeUser | null;
   onLogout: () => Promise<void>;
   onNavigate: (path: AttendeePath) => void;
-  onNavigateToOrganizer: () => void;
+  onNavigateToOrganizerHome: () => void;
   profileName: string;
 };
 
@@ -57,9 +58,14 @@ export function AttendeeHeader({
   authenticatedUser,
   onLogout,
   onNavigate,
-  onNavigateToOrganizer,
+  onNavigateToOrganizerHome,
 }: AttendeeHeaderProps) {
   const overlay = activeRoute === "home";
+  const organizerHomeClass =
+    "flex min-h-11 items-center gap-2 rounded-md border px-3 text-[0.8rem] font-extrabold no-underline " +
+    (overlay
+      ? "border-paper/60 bg-pine/70 text-paper hover:bg-pine"
+      : "border-pine/25 bg-surface text-pine hover:bg-paper-deep");
 
   return (
     <header
@@ -164,17 +170,20 @@ export function AttendeeHeader({
           ) : null}
           {authStatus === "authenticated" && authenticatedUser ? (
             <>
-              <a
-                className="flex min-h-11 items-center rounded-md border border-coral-dark bg-coral px-3 text-[0.8rem] font-extrabold text-paper no-underline hover:bg-coral-dark"
-                href="/organizer/events/new"
-                onClick={(event) => {
-                  if (!shouldUseClientNavigation(event)) return;
-                  event.preventDefault();
-                  onNavigateToOrganizer();
-                }}
-              >
-                Tạo sự kiện
-              </a>
+              {authenticatedUser.role === "USER" && (
+                <a
+                  className={organizerHomeClass}
+                  href="/organizer"
+                  onClick={(event) => {
+                    if (!shouldUseClientNavigation(event)) return;
+                    event.preventDefault();
+                    onNavigateToOrganizerHome();
+                  }}
+                >
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  <span>Trang ban tổ chức</span>
+                </a>
+              )}
               <a
                 className={`flex min-h-11 items-center gap-2 rounded-md border px-2 text-left no-underline ${activeRoute === "profile" ? "border-blue/40 bg-google-hover text-blue-deep" : "border-blue/30 bg-google-hover text-ink hover:border-blue/50"}`}
                 href="/profile"

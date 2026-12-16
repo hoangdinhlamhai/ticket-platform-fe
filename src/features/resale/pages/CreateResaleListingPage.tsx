@@ -42,7 +42,7 @@ export function CreateResaleListingPage({
   const [loadedTicket, setLoadedTicket] = useState<OwnedTicket | null>(null);
   const [isLoadingTicket, setIsLoadingTicket] = useState(false);
   const [loadError, setLoadError] = useState("");
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [isPolicyOpen, setIsPolicyOpen] = useState(false);
   const policyTriggerRef = useRef<HTMLButtonElement>(null);
@@ -75,14 +75,15 @@ export function CreateResaleListingPage({
     };
   }, [ticketId, tickets]);
 
-  const resalePrice = price || (ticket ? String(ticket.originalPrice) : "");
+  const resalePrice = price ?? (ticket ? String(ticket.originalPrice) : "");
+  const previewPrice =
+    Number(resalePrice) > 0
+      ? Number(resalePrice)
+      : (ticket?.originalPrice ?? 1);
 
   const preview = useMemo(
-    () =>
-      ticket
-        ? createPreview(ticket, Math.max(Number(resalePrice) || 1, 1), profile)
-        : null,
-    [profile, resalePrice, ticket],
+    () => (ticket ? createPreview(ticket, previewPrice, profile) : null),
+    [previewPrice, profile, ticket],
   );
 
   const publish = async () => {

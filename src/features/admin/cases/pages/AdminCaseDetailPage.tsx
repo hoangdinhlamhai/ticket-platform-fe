@@ -5,7 +5,10 @@ import {
 } from "../../helpers/admin-display.ts";
 import type { AdminWorkspaceController } from "../../hooks/admin-workspace-controller.ts";
 import { shouldUseClientNavigation } from "../../../../routes/client-navigation.ts";
-import type { AdminCase, AdminSubjectType } from "../../types/admin-records.ts";
+import type {
+  AdminCase,
+  AdminCaseSubjectType,
+} from "../../types/admin-records.ts";
 import {
   AdminBackButton,
   AdminPageHeader,
@@ -21,13 +24,12 @@ function adminCaseSubjectPath(
   workspace: AdminWorkspaceController["workspace"],
   item: AdminCase,
 ): string | null {
-  const records: Record<AdminSubjectType, readonly { id: string }[]> = {
+  const records: Record<AdminCaseSubjectType, readonly { id: string }[]> = {
     event: workspace.events,
     organizer: workspace.organizers,
     user: workspace.users,
     order: workspace.orders,
     ticket: workspace.tickets,
-    resale: workspace.resales,
     refund: workspace.refunds,
     payout: workspace.payouts,
   };
@@ -39,7 +41,6 @@ function adminCaseSubjectPath(
   if (item.subjectType === "user") return "/admin/users";
   if (item.subjectType === "order") return "/admin/orders";
   if (item.subjectType === "ticket") return "/admin/tickets";
-  if (item.subjectType === "resale") return "/admin/resale";
   if (item.subjectType === "refund") return "/admin/refunds";
   return "/admin/payouts";
 }
@@ -68,17 +69,7 @@ export function AdminCaseDetailPage({
       <AdminPageHeader
         eyebrow="VỤ VIỆC / CHI TIẾT"
         title={item.summary}
-        actions={
-          <AdminBackButton
-            onClick={() =>
-              navigate(
-                item.subjectType === "resale"
-                  ? "/admin/resale/complaints"
-                  : "/admin/cases",
-              )
-            }
-          />
-        }
+        actions={<AdminBackButton onClick={() => navigate("/admin/cases")} />}
       >
         Người báo cáo: {item.reporter} · {item.category} ·{" "}
         <AdminStatusBadge

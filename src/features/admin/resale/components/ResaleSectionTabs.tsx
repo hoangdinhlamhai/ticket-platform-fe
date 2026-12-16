@@ -7,11 +7,6 @@ const tabs: readonly { label: string; path: AdminPath; id: string }[] = [
     label: "Giao dịch resale",
     path: "/admin/resale/transactions",
   },
-  {
-    id: "complaints",
-    label: "Khiếu nại",
-    path: "/admin/resale/complaints",
-  },
 ];
 
 export function ResaleSectionTabs({

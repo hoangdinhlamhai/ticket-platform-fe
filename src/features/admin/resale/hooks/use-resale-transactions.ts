@@ -22,6 +22,7 @@ export function useResaleTransactions(transactionId?: string | null) {
   const [bankAccountId, setBankAccountId] = useState("");
   const [retrying, setRetrying] = useState(false);
   const [retryMessage, setRetryMessage] = useState("");
+  const [providerPayoutId, setProviderPayoutId] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -86,11 +87,21 @@ export function useResaleTransactions(transactionId?: string | null) {
     detail?.payout.status,
     detail?.payout.failureCode,
   );
+  const canRetryPayoutSetup =
+    detail?.status === "PAID" &&
+    !detail.payout.referenceId &&
+    !detail.payout.providerPayoutId &&
+    Boolean(detail.payout.failureReason);
   const restrictedFailure = ["SLS_SENDER", "SLS_RECIPIENT"].includes(
     detail?.payout.failureCode ?? "",
   );
   useEffect(() => {
-    if (!transactionId || !canRetryPayout || restrictedFailure) return;
+    if (
+      !transactionId ||
+      (!canRetryPayout && !canRetryPayoutSetup) ||
+      restrictedFailure
+    )
+      return;
     let active = true;
     const loadAccounts = async () => {
       try {
@@ -111,7 +122,7 @@ export function useResaleTransactions(transactionId?: string | null) {
     return () => {
       active = false;
     };
-  }, [transactionId, canRetryPayout, restrictedFailure]);
+  }, [transactionId, canRetryPayout, canRetryPayoutSetup, restrictedFailure]);
 
   const retryPayout = async () => {
     if (!detail || !bankAccountId) return;
@@ -125,6 +136,27 @@ export function useResaleTransactions(transactionId?: string | null) {
     } catch (cause) {
       setRetryMessage(
         cause instanceof Error ? cause.message : "Không thể retry payout.",
+      );
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  const reconcilePayout = async () => {
+    if (!detail || !providerPayoutId.trim()) return;
+    setRetrying(true);
+    setRetryMessage("");
+    try {
+      const { data } = await adminApi.reconcileResalePayout(
+        detail.id,
+        providerPayoutId.trim(),
+      );
+      setDetail(data.transaction);
+      setProviderPayoutId("");
+      setRetryMessage("Đã đối soát trạng thái payout với Xendit.");
+    } catch (cause) {
+      setRetryMessage(
+        cause instanceof Error ? cause.message : "Không thể đối soát payout.",
       );
     } finally {
       setRetrying(false);
@@ -155,6 +187,9 @@ export function useResaleTransactions(transactionId?: string | null) {
     retrying,
     retryMessage,
     retryPayout,
+    providerPayoutId,
+    setProviderPayoutId,
+    reconcilePayout,
     restrictedFailure,
   };
 }

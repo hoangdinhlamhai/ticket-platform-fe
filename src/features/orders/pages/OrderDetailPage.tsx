@@ -83,6 +83,11 @@ export function OrderDetailPage({ orderId, onNavigate }: Props) {
   const issuedTicketTypeNames = order.items.flatMap((item) =>
     Array.from({ length: item.quantity }, () => item.ticketType.name),
   );
+  const subtotal = order.items.reduce(
+    (sum, item) => sum + Number(item.unitPrice) * item.quantity,
+    0,
+  );
+  const serviceFee = Math.max(0, Number(order.total) - subtotal);
 
   return (
     <>
@@ -151,6 +156,16 @@ export function OrderDetailPage({ orderId, onNavigate }: Props) {
                 </strong>
               </div>
             ))}
+            <div className="mt-4 flex justify-between gap-4 border-t border-line pt-4">
+              <span>Tiền vé</span>
+              <strong>{formatTicketPrice(subtotal)}</strong>
+            </div>
+            {serviceFee > 0 && (
+              <div className="flex justify-between gap-4 py-2 text-sm">
+                <span>Phí nền tảng và cổng thanh toán (5%)</span>
+                <strong>{formatTicketPrice(serviceFee)}</strong>
+              </div>
+            )}
             <div className="mt-4 flex justify-between border-t border-line pt-4 text-xl">
               <span>Tổng thanh toán</span>
               <strong className="text-blue-deep">

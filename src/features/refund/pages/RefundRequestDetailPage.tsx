@@ -127,23 +127,51 @@ export function RefundRequestDetailPage({ refundId, onNavigate }: Props) {
               Sự kiện và đơn hàng
             </h2>
             <p className="mt-2 mb-0 text-lg font-bold text-pine">
-              {refund.order.event.title}
+              {refund.resaleTransaction?.event.tieuDe ??
+                refund.order?.event.title ??
+                "Yêu cầu hoàn tiền"}
             </p>
             <p className="mt-1 mb-0 break-all text-sm text-ink-soft">
-              Mã đơn: {refund.orderId}
+              {refund.targetType === "RESALE"
+                ? "Mã giao dịch resale: "
+                : "Mã đơn: "}
+              {refund.orderId ?? refund.resaleTransaction?.id ?? "—"}
             </p>
-            <p className="mt-1 mb-0 text-sm text-ink-soft">
-              Trạng thái đơn: {refund.order.status}
-            </p>
-            <button
-              className="mt-4 min-h-11 rounded-md bg-pine px-4 text-sm font-extrabold text-paper hover:bg-pine/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
-              type="button"
-              onClick={() =>
-                onNavigate(`/orders/${encodeURIComponent(refund.orderId)}`)
-              }
-            >
-              Xem đơn hàng
-            </button>
+            {refund.order ? (
+              <>
+                <p className="mt-1 mb-0 text-sm text-ink-soft">
+                  Trạng thái đơn: {refund.order.status}
+                </p>
+                <button
+                  className="mt-4 min-h-11 rounded-md bg-pine px-4 text-sm font-extrabold text-paper hover:bg-pine/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+                  type="button"
+                  onClick={() =>
+                    onNavigate(
+                      `/orders/${encodeURIComponent(refund.order!.id)}`,
+                    )
+                  }
+                >
+                  Xem đơn hàng
+                </button>
+              </>
+            ) : refund.resaleTransaction ? (
+              <>
+                <p className="mt-1 mb-0 text-sm text-ink-soft">
+                  Trạng thái giao dịch: {refund.resaleTransaction.status}
+                </p>
+                <button
+                  className="mt-4 min-h-11 rounded-md bg-pine px-4 text-sm font-extrabold text-paper hover:bg-pine/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pine"
+                  type="button"
+                  onClick={() =>
+                    onNavigate(
+                      `/resale/${encodeURIComponent(refund.resaleTransaction!.listing.id)}/result?transactionId=${encodeURIComponent(refund.resaleTransaction!.id)}`,
+                    )
+                  }
+                >
+                  Xem giao dịch resale
+                </button>
+              </>
+            ) : null}
           </div>
 
           <dl className="grid gap-4 sm:grid-cols-2">

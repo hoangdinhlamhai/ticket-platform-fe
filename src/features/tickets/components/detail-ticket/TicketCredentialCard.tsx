@@ -2,11 +2,6 @@ import { useRef, useState } from "react";
 import type { OwnedTicket } from "../../types/ticket";
 import { DemoTicketQr } from "../DemoTicketQr";
 import { TicketQrDialog } from "../TicketQrDialog";
-const labels = {
-  ready: "Sẵn sàng demo",
-  pending: "Chưa phát hành",
-  revoked: "Đã vô hiệu",
-};
 export function TicketCredentialCard({ ticket }: { ticket: OwnedTicket }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -16,7 +11,7 @@ export function TicketCredentialCard({ ticket }: { ticket: OwnedTicket }) {
         E-TICKET CREDENTIAL
       </p>
       <h2 className="mt-2 font-body text-4xl font-extrabold tracking-[-0.08em]">
-        {labels[ticket.credentialStatus]}
+        Mã QR vé
       </h2>
       <div
         className={`mt-5 rounded-lg bg-paper p-4 ${ticket.credentialStatus === "revoked" ? "opacity-45" : ""}`}
@@ -34,16 +29,16 @@ export function TicketCredentialCard({ ticket }: { ticket: OwnedTicket }) {
         </div>
       </dl>
       <p className="mt-4 rounded-md border border-mint/30 p-3 text-xs font-bold text-mint">
-        VÉ DEMO · KHÔNG CÓ GIÁ TRỊ CHECK-IN
+        Mã QR vé của bạn
       </p>
       <button
         ref={triggerRef}
         className="mt-4 min-h-12 w-full rounded-md bg-coral px-4 font-extrabold text-paper disabled:opacity-40"
         type="button"
-        disabled={ticket.credentialStatus !== "ready"}
+        disabled={ticket.credentialStatus === "revoked"}
         onClick={() => setOpen(true)}
       >
-        Phóng to QR demo
+        Phóng to mã QR
       </button>
       <TicketQrDialog
         open={open}

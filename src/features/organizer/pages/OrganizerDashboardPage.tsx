@@ -50,6 +50,16 @@ const emptyState = <T,>(): DataState<T> => ({
 });
 const currency = (amount: number | string) =>
   `${Number(amount).toLocaleString("vi-VN")} ₫`;
+const payoutStatusLabels: Record<string, string> = {
+  scheduled: "Đã lên lịch",
+  pending: "Đang chờ",
+  paid: "Đã chi trả",
+  PENDING_APPROVAL: "Chờ duyệt",
+  PROCESSING: "Đang xử lý",
+  COMPLETED: "Đã chi trả",
+  FAILED: "Thất bại",
+  REJECTED: "Từ chối",
+};
 const localDateKey = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const dateTime = (value: string) =>
@@ -667,7 +677,7 @@ export function OrganizerDashboardPage({
                         {currency(payout.amount)}
                       </strong>
                       <OrganizerStatusBadge
-                        label={payout.status}
+                        label={payoutStatusLabels[payout.status] ?? payout.status}
                         tone={
                           payout.status === "COMPLETED"
                             ? "mint"

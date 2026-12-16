@@ -17,6 +17,15 @@ import { ResaleCheckoutSteps } from "../components/ResaleCheckoutSteps";
 import { ResalePurchaseSummary } from "../components/ResalePurchaseSummary";
 import { ResaleVietQrPanel } from "../components/ResaleVietQrPanel";
 
+const RESALE_PAYMENT_WINDOW_MS = 15 * 60 * 1000;
+
+function formatCountdown(milliseconds: number) {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
 type ResaleCheckoutPageProps = {
   listingId: string;
   listings: readonly ResaleListing[];
@@ -37,7 +46,9 @@ function ResaleCheckoutContent({
 }: CheckoutContentProps) {
   const [paymentLinkUrl, setPaymentLinkUrl] = useState("");
   const [transactionId, setTransactionId] = useState<string | null>(null);
-  const [paymentStatus, setPaymentStatus] = useState("PENDING_PAYMENT");
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [clockNow, setClockNow] = useState(() => Date.now());
+  const [, setPaymentStatus] = useState("PENDING_PAYMENT");
   const buyerRefs = useRef<(HTMLInputElement | null)[]>([]);
   const termsRef = useRef<HTMLInputElement>(null);
 
@@ -50,7 +61,9 @@ function ResaleCheckoutContent({
           listing.id,
           buyer.email,
         );
+        setClockNow(Date.now());
         setTransactionId(data.transactionId);
+        setExpiresAt(data.expiresAt);
         setPaymentLinkUrl(data.paymentLinkUrl);
         if (paymentTab && !paymentTab.closed) {
           paymentTab.location.href = data.paymentLinkUrl;
@@ -61,6 +74,20 @@ function ResaleCheckoutContent({
       }
     },
     [listing.id],
+  );
+
+  useEffect(() => {
+    if (!expiresAt) return;
+    const intervalId = window.setInterval(() => setClockNow(Date.now()), 1000);
+    return () => window.clearInterval(intervalId);
+  }, [expiresAt]);
+
+  const remainingMs = expiresAt
+    ? Math.max(0, Date.parse(expiresAt) - clockNow)
+    : RESALE_PAYMENT_WINDOW_MS;
+  const countdownProgress = Math.min(
+    100,
+    Math.max(0, (remainingMs / RESALE_PAYMENT_WINDOW_MS) * 100),
   );
   const checkout = useResaleCheckout({
     initialBuyer,
@@ -132,6 +159,43 @@ function ResaleCheckoutContent({
           </div>
           <div className="sticky top-5 max-[1100px]:static max-[1100px]:mt-8">
             <ResalePurchaseSummary listing={listing} />
+            {expiresAt ? (
+              <section className="mt-4 rounded-lg border border-line bg-surface p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="m-0 text-sm font-bold text-ink-soft">
+                    Thời gian còn lại để thanh toán
+                  </p>
+                  <strong
+                    className="font-mono text-lg text-coral-dark"
+                    aria-live="off"
+                  >
+                    {formatCountdown(remainingMs)}
+                  </strong>
+                </div>
+                <div
+                  className="mt-3 h-2 overflow-hidden rounded-full bg-line"
+                  role="progressbar"
+                  aria-label="Thời gian giữ vé resale còn lại"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(countdownProgress)}
+                  aria-valuetext={`${formatCountdown(remainingMs)} còn lại`}
+                >
+                  <div
+                    className="h-full rounded-full bg-coral transition-[width] duration-300"
+                    style={{ width: `${countdownProgress}%` }}
+                  />
+                </div>
+                <p
+                  className="mb-0 mt-2 text-xs text-ink-soft"
+                  aria-live="polite"
+                >
+                  {remainingMs > 0
+                    ? "Listing được giữ trong lúc bạn hoàn tất thanh toán."
+                    : "Đã hết thời gian thanh toán; đang cập nhật trạng thái giao dịch…"}
+                </p>
+              </section>
+            ) : null}
             <button
               className="mt-4 min-h-[3.25rem] w-full rounded-md bg-coral px-5 font-extrabold text-paper hover:bg-coral-dark disabled:cursor-wait disabled:opacity-60"
               type="button"
@@ -167,7 +231,7 @@ function ResaleCheckoutContent({
               aria-live="polite"
             >
               {transactionId
-                ? `Trạng thái: ${paymentStatus}. Trang sẽ tự chuyển khi Xendit xác nhận.`
+                ? `Trang sẽ tự chuyển khi Xendit xác nhận.`
                 : "Trang thanh toán Xendit sẽ mở ở tab mới. Vé chỉ được chuyển sau khi nhận webhook thanh toán thành công."}
             </p>
             <button

@@ -18,6 +18,7 @@ import { toSeatMapWritePayload } from "../../seat-map/helpers/seat-map-payload.t
 import { dataUrlFile } from "../../../utils/eventImage.ts";
 import { OrganizerEventNavigation } from "../components/OrganizerEventNavigation.tsx";
 import { OrganizerPageHeader } from "../components/OrganizerPageHeader.tsx";
+import { EventStatus } from "../components/OrganizerDashboardPrimitives.tsx";
 import { OrganizerEventFormLayout } from "../components/create-event/OrganizerEventFormLayout.tsx";
 import { OrganizerEventStepBasic } from "../components/create-event/OrganizerEventStepBasic.tsx";
 import { OrganizerEventStepSchedule } from "../components/create-event/OrganizerEventStepSchedule.tsx";
@@ -33,6 +34,7 @@ import {
   type OrganizerTicketTierDraft,
 } from "../helpers/validate-organizer-ticket-tier.ts";
 import type { OwnerEvent } from "../../../types/event.ts";
+import type { OrganizerEvent } from "../types/organizer-event.ts";
 import type { SeatMap } from "../../seat-map/types/seat-map.ts";
 import type {
   OrganizerPath,
@@ -42,6 +44,7 @@ import type {
 type Props = {
   activeRoute: OrganizerRoute;
   eventId: string;
+  initialHeaderEvent?: OrganizerEvent;
   onDirtyChange: (dirty: boolean) => void;
   onNavigate: (path: OrganizerPath) => void;
 };
@@ -49,6 +52,7 @@ type Props = {
 export function OrganizerEventEditPage({
   activeRoute,
   eventId,
+  initialHeaderEvent,
   onDirtyChange,
   onNavigate,
 }: Props) {
@@ -152,19 +156,22 @@ export function OrganizerEventEditPage({
   }, [form.isDirty, mapDirty, onDirtyChange]);
   useEffect(() => () => onDirtyChange(false), [onDirtyChange]);
 
-  const handleMapChange = useCallback((next: SeatMap) => {
-    if (seatMapLoading) return;
-    const serialized = JSON.stringify(next);
-    if (!mapBaselineCaptured.current) {
-      savedMap.current = serialized;
-      mapBaselineCaptured.current = true;
+  const handleMapChange = useCallback(
+    (next: SeatMap) => {
+      if (seatMapLoading) return;
+      const serialized = JSON.stringify(next);
+      if (!mapBaselineCaptured.current) {
+        savedMap.current = serialized;
+        mapBaselineCaptured.current = true;
+        setSeatMap(next);
+        setMapDirty(false);
+        return;
+      }
+      setMapDirty(serialized !== savedMap.current);
       setSeatMap(next);
-      setMapDirty(false);
-      return;
-    }
-    setMapDirty(serialized !== savedMap.current);
-    setSeatMap(next);
-  }, [seatMapLoading]);
+    },
+    [seatMapLoading],
+  );
 
   const saveTier = (draft: OrganizerTicketTierDraft, index: number | null) => {
     form.setValues((current) => ({
@@ -309,7 +316,17 @@ export function OrganizerEventEditPage({
     }
   };
 
-  if (loading) return <p role="status">Đang tải sự kiện…</p>;
+  if (loading)
+    return (
+      <OrganizerEventEditSkeleton
+        activeRoute={activeRoute}
+        eventId={eventId}
+        event={initialHeaderEvent}
+        onEditStepChange={setStep}
+        onNavigate={onNavigate}
+        step={step}
+      />
+    );
   if (!event)
     return (
       <div role="alert">
@@ -437,4 +454,158 @@ export function OrganizerEventEditPage({
       </fieldset>
     </div>
   );
+}
+
+function OrganizerEventEditSkeleton({
+  activeRoute,
+  eventId,
+  event,
+  onEditStepChange,
+  onNavigate,
+  step,
+}: {
+  readonly activeRoute: OrganizerRoute;
+  readonly eventId: string;
+  readonly event?: OrganizerEvent;
+  readonly onEditStepChange: (step: number) => void;
+  readonly onNavigate: (path: OrganizerPath) => void;
+  readonly step: number;
+}) {
+  return (
+    <div className="mx-auto max-w-7xl space-y-7">
+      <OrganizerPageHeader
+        eyebrow="TỔNG QUAN SỰ KIỆN"
+        title={event?.title ?? "Đang tải sự kiện…"}
+        actions={event ? <EventStatus status={event.status} /> : undefined}
+      >
+        {event ? (
+          <p>
+            {formatEventDate(event.startAt)} ·{" "}
+            {event.venueName ?? event.venue ?? "Chưa có địa điểm"}
+            {event.city ? ", " + event.city : ""}
+          </p>
+        ) : (
+          <SkeletonLine className="h-4 w-full max-w-2xl animate-pulse rounded bg-paper-deep" />
+        )}
+      </OrganizerPageHeader>
+      <OrganizerEventNavigation
+        activeRoute={activeRoute}
+        eventId={eventId}
+        onNavigate={onNavigate}
+        editStep={step}
+        onEditStepChange={onEditStepChange}
+      />
+      <section
+        className="space-y-6 rounded-xl border border-line bg-surface p-5 shadow-sm sm:p-6"
+        role="status"
+        aria-busy="true"
+        aria-label="Đang tải thông tin sự kiện"
+      >
+        {step === 0 ? (
+          <BasicInfoSkeleton />
+        ) : step === 1 ? (
+          <ScheduleAndTicketsSkeleton />
+        ) : (
+          <FinanceSkeleton />
+        )}
+      </section>
+    </div>
+  );
+}
+
+function formatEventDate(value: string) {
+  return new Intl.DateTimeFormat("vi-VN", {
+    dateStyle: "full",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function BasicInfoSkeleton() {
+  return (
+    <>
+      <SkeletonLine className="h-6 w-52 animate-pulse rounded bg-paper-deep" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField fullWidth />
+        <div className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+          <SkeletonBlock className="h-40 animate-pulse rounded-lg bg-paper-deep" />
+          <SkeletonBlock className="h-40 animate-pulse rounded-lg bg-paper-deep" />
+        </div>
+        <SkeletonField />
+        <SkeletonField />
+      </div>
+    </>
+  );
+}
+
+function ScheduleAndTicketsSkeleton() {
+  return (
+    <>
+      <SkeletonLine className="h-6 w-60 animate-pulse rounded bg-paper-deep" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <SkeletonField />
+        <SkeletonField />
+      </div>
+      <div className="space-y-4 rounded-lg border border-line p-4">
+        <SkeletonLine className="h-5 w-40 animate-pulse rounded bg-paper-deep" />
+        {Array.from({ length: 2 }, (_, index) => (
+          <div
+            className="grid gap-3 rounded-md border border-line p-3 sm:grid-cols-3"
+            key={index}
+          >
+            <SkeletonField />
+            <SkeletonField />
+            <SkeletonField />
+          </div>
+        ))}
+      </div>
+      <SkeletonBlock className="h-48 animate-pulse rounded-lg bg-paper-deep" />
+    </>
+  );
+}
+
+function FinanceSkeleton() {
+  return (
+    <>
+      <SkeletonLine className="h-6 w-56 animate-pulse rounded bg-paper-deep" />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <SkeletonField />
+        <SkeletonField />
+        <SkeletonField fullWidth />
+      </div>
+      <SkeletonBlock className="h-32 animate-pulse rounded-lg bg-paper-deep" />
+      <SkeletonLine className="h-11 w-36 animate-pulse rounded bg-paper-deep" />
+    </>
+  );
+}
+
+function SkeletonField({
+  fullWidth = false,
+}: {
+  readonly fullWidth?: boolean;
+}) {
+  return (
+    <div
+      className={
+        fullWidth ? "grid min-w-0 gap-2 sm:col-span-2" : "grid min-w-0 gap-2"
+      }
+      aria-hidden="true"
+    >
+      <SkeletonLine className="h-4 w-28 animate-pulse rounded bg-paper-deep" />
+      <SkeletonBlock className="h-11 animate-pulse rounded-lg bg-paper-deep" />
+    </div>
+  );
+}
+
+function SkeletonLine({ className }: { readonly className: string }) {
+  return <div className={className} aria-hidden="true" />;
+}
+
+function SkeletonBlock({ className }: { readonly className: string }) {
+  return <div className={className} aria-hidden="true" />;
 }

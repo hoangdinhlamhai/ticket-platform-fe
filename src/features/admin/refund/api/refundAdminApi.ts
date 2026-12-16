@@ -11,6 +11,32 @@ export type AdminRefundQuery = {
   pageSize?: number;
 };
 
+export type PaymentRecoveryItem = {
+  source: "ORDER" | "RESALE";
+  id: string;
+  amount: number | string;
+  status: string;
+  deadline: string | null;
+  user: { hoTen: string; email: string };
+  event: string;
+  sessionId: string | null;
+};
+
+export const findPaymentRecoveryItems = () =>
+  axiosClient.get<{ items: PaymentRecoveryItem[] }>(
+    "/admin/refunds/payment-recovery",
+  );
+
+export const createRecoveryRefund = (
+  source: PaymentRecoveryItem["source"],
+  id: string,
+) =>
+  axiosClient.post<{
+    outcome: string;
+    refundId?: string;
+    providerStatus?: string;
+  }>(`/admin/refunds/payment-recovery/${source}/${encodeURIComponent(id)}`, {});
+
 export const findRefunds = (params: AdminRefundQuery = {}) =>
   axiosClient.get<AdminRefundListResponse>("/admin/refunds", { params });
 

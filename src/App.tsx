@@ -284,6 +284,9 @@ function AttendeeApplication() {
   const acceptedPathRef = useRef(pathname);
   const historyIndexRef = useRef(0);
   const restoringHistoryIndexRef = useRef<number | null>(null);
+  const resaleListingsFetchedForUserRef = useRef<string | null | undefined>(
+    undefined,
+  );
   const organizerNavigationGuardRef = useRef<OrganizerNavigationGuard | null>(
     null,
   );
@@ -352,6 +355,16 @@ function AttendeeApplication() {
 
   useEffect(() => {
     let active = true;
+    if (auth.status === "restoring") return;
+    const userId = auth.user?.id ?? null;
+    if (
+      route !== "resale" &&
+      resaleListingsFetchedForUserRef.current === userId
+    ) {
+      return;
+    }
+    resaleListingsFetchedForUserRef.current = userId;
+
     const loadResaleListings = async () => {
       try {
         const { data } = await findResaleListings();
@@ -366,7 +379,7 @@ function AttendeeApplication() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [auth.status, auth.user?.id, route]);
 
   useEffect(() => {
     const initialIndex = getHistoryIndex(window.history.state);
@@ -542,13 +555,14 @@ function AttendeeApplication() {
       activeRoute={route}
       notice={notice}
       onNavigate={navigate}
-      onNavigateToOrganizer={() => navigateToPath("/organizer/events/new")}
+      onNavigateToOrganizerHome={() => navigateOrganizer("/organizer")}
       authStatus={auth.status}
       authenticatedUser={auth.user}
       authError={auth.error?.message ?? ""}
       canRetryAuth={auth.canRetry}
       onLogout={async () => {
         await auth.logout();
+        setListings([]);
         navigate("/");
       }}
       onRetryAuth={auth.refresh}

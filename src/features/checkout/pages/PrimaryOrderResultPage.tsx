@@ -46,11 +46,20 @@ export function PrimaryOrderResultPage({
   useEffect(() => {
     if (!orderId) return;
     let isActive = true;
+    let timeoutId: number;
 
     const loadOrder = async () => {
       try {
         const { data } = await findMineById(orderId);
-        if (isActive) setServerOrder(data.order);
+        if (isActive) {
+          setServerOrder(data.order);
+          if (
+            data.order.status === "PENDING_PAYMENT" ||
+            data.order.requiresAdminReview
+          ) {
+            timeoutId = window.setTimeout(() => void loadOrder(), 2500);
+          }
+        }
       } catch {
         if (isActive) setHasError(true);
       } finally {
@@ -61,6 +70,7 @@ export function PrimaryOrderResultPage({
     void loadOrder();
     return () => {
       isActive = false;
+      window.clearTimeout(timeoutId);
     };
   }, [orderId]);
 
@@ -91,6 +101,11 @@ export function PrimaryOrderResultPage({
     }
 
     const isPaid = serverOrder.status === "PAID";
+    const subtotal = serverOrder.items.reduce(
+      (sum, item) => sum + Number(item.unitPrice) * item.quantity,
+      0,
+    );
+    const serviceFee = Math.max(0, Number(serverOrder.total) - subtotal);
     const title = isPaid
       ? "Thanh toán thành công!"
       : "Thanh toán chưa hoàn tất.";
@@ -99,6 +114,16 @@ export function PrimaryOrderResultPage({
         ? `Đã phát hành ${serverOrder.tickets.length} vé cho đơn hàng của bạn.`
         : "Đơn hàng đã được xác nhận thanh toán. Vé sẽ xuất hiện trong tài khoản khi được phát hành."
       : "Đơn hàng chưa được thanh toán. Bạn có thể xem trạng thái hoặc quay lại chọn vé.";
+
+    const needsRecovery = serverOrder.requiresAdminReview === true;
+    const displayTitle = needsRecovery
+      ? "Giao dịch đang được đối soát."
+      : title;
+    const displayDetail = needsRecovery
+      ? "Hệ thống chưa nhận được xác nhận thanh toán đúng hạn. Chúng tôi đang gửi giao dịch cho Admin kiểm tra; vui lòng theo dõi Lịch sử hoàn tiền trong 24 giờ. Nếu giao dịch đã bị trừ tiền nhưng không thể hoàn tất, tiền sẽ được hoàn lại."
+      : serverOrder.refundStatus === "PENDING"
+        ? "Yêu cầu hoàn tiền đã được gửi cho Admin xử lý. Vui lòng theo dõi Lịch sử hoàn tiền trong 24 giờ."
+        : detail;
 
     return (
       <div className="px-6 py-[clamp(3.5rem,7vw,6rem)] mobile:px-5">
@@ -111,10 +136,10 @@ export function PrimaryOrderResultPage({
               {isPaid ? "ĐÃ XÁC NHẬN THANH TOÁN" : "TRẠNG THÁI ĐƠN HÀNG"}
             </p>
             <h1 className="mx-auto mt-4 max-w-[56rem] font-body text-[clamp(3rem,7vw,6rem)] leading-[0.84] font-extrabold tracking-[-0.1em]">
-              {title}
+              {displayTitle}
             </h1>
             <p className="mx-auto mt-5 max-w-[42rem] leading-[1.7] text-ink-soft">
-              {detail}
+              {displayDetail}
             </p>
           </header>
 
@@ -136,6 +161,20 @@ export function PrimaryOrderResultPage({
                 <dt className="text-sm text-ink-soft">Trạng thái</dt>
                 <dd className="m-0 mt-1 font-extrabold">
                   {serverOrder.status}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-ink-soft">Tiền vé</dt>
+                <dd className="m-0 mt-1 font-extrabold text-blue-deep">
+                  {formatTicketPrice(subtotal)}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-ink-soft">
+                  Phí nền tảng và cổng thanh toán (5%)
+                </dt>
+                <dd className="m-0 mt-1 font-extrabold text-blue-deep">
+                  {formatTicketPrice(serviceFee)}
                 </dd>
               </div>
               <div>

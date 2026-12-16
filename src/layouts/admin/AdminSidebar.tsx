@@ -55,12 +55,7 @@ const navigation: readonly {
       {
         label: "Resale",
         path: "/admin/resale",
-        routes: [
-          "resale",
-          "resale-transactions",
-          "resale-transaction-detail",
-          "resale-complaints",
-        ],
+        routes: ["resale", "resale-transactions", "resale-transaction-detail"],
       },
     ],
   },

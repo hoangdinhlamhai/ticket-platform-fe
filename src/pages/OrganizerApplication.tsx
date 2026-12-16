@@ -186,6 +186,9 @@ export function OrganizerApplication({
       <OrganizerEventEditPage
         activeRoute={route}
         eventId={eventId}
+        initialHeaderEvent={workspace.workspace.events.find(
+          (event) => event.id === eventId,
+        )}
         onDirtyChange={setDirty}
         onNavigate={navigate}
         key={eventId}
@@ -247,7 +250,7 @@ export function OrganizerApplication({
       />
     );
   } else if (route === "finance") {
-    page = <OrganizerFinancePage workspace={workspace.workspace} />;
+    page = <OrganizerFinancePage />;
   } else if (route === "settings") {
     page = (
       <OrganizerOrganizationSettingsPage
