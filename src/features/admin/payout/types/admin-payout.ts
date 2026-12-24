@@ -11,9 +11,17 @@ export type AdminPayout = {
     paymentFeeRate?: string | number | null;
   };
   status: string;
+  failedRefunds?: readonly {
+    id: string;
+    orderId: string | null;
+    amount: string | number;
+    failureReason: string | null;
+  }[];
   providerPayoutId?: string | null;
   approvedAt?: string | null;
   failureReason?: string | null;
+  bankCorrectionNeeded?: boolean;
+  bankCorrectionSubmitted?: boolean;
   createdAt: string;
   event: {
     id: string;

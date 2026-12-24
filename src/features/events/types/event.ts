@@ -30,6 +30,7 @@ export type EventCalendarSchedule = {
 };
 
 export type EventCardData = {
+  seatSelectionMode?: "ASSIGNED_SEATING" | "NO_SELECTION";
   id: string;
   title: string;
   category: string;

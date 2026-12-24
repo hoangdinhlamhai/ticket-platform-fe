@@ -84,7 +84,6 @@ export function EventStatus({ status }: { readonly status: string }) {
     published: { label: "Đã xuất bản", tone: "mint" },
     pending_review: { label: "Chờ duyệt", tone: "blue" },
     rejected: { label: "Bị từ chối", tone: "coral" },
-    draft: { label: "Bản nháp", tone: "neutral" },
   };
   const value = map[status] ?? { label: status, tone: "neutral" as const };
   return <OrganizerStatusBadge label={value.label} tone={value.tone} />;

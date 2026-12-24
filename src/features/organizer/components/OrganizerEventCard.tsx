@@ -7,7 +7,6 @@ type Props = {
   revenue: number;
 };
 const labels = {
-  draft: "Bản nháp",
   pending_review: "Chờ duyệt",
   changes_requested: "Cần chỉnh sửa",
   approved: "Đã duyệt",
@@ -16,7 +15,6 @@ const labels = {
   ended: "Đã kết thúc",
   cancelled: "Đã hủy",
   rejected: "Từ chối",
-  DRAFT: "Bản nháp",
   PENDING_REVIEW: "Chờ duyệt",
   APPROVED: "Đã duyệt",
   REJECTED: "Từ chối",
@@ -25,8 +23,6 @@ const tones = {
   APPROVED: "mint",
   PENDING_REVIEW: "blue",
   REJECTED: "coral",
-  DRAFT: "neutral",
-  draft: "neutral",
   pending_review: "blue",
   changes_requested: "coral",
   approved: "mint",

@@ -165,6 +165,7 @@ export function PayoutListPage({ navigate }: Props) {
           >
             <option value="ALL">Tất cả payout</option>
             <option value="PENDING_APPROVAL">Chờ duyệt</option>
+            <option value="READY_RETRY">BTC đã sửa ngân hàng</option>
             <option value="PROCESSING">Đang xử lý</option>
             <option value="APPROVED">Đã duyệt</option>
           </select>

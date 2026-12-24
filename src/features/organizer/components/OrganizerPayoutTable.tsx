@@ -10,7 +10,6 @@ type Props = {
 const labels = {
   APPROVED: "Đã duyệt",
   PENDING_REVIEW: "Chờ duyệt",
-  DRAFT: "Bản nháp",
   scheduled: "Đã lên lịch",
   pending: "Đang chờ",
   paid: "Đã chi trả",

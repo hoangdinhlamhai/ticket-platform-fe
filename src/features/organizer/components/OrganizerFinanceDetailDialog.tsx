@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { findPayoutById, findRefundById } from "../api/organizerFinanceApi.ts";
+import type { FormEvent } from "react";
+import {
+  correctPayoutBank,
+  findPayoutById,
+  findRefundById,
+} from "../api/organizerFinanceApi.ts";
 import {
   financeStatusPresentation,
   formatFinanceDate,
@@ -16,9 +21,15 @@ type Props = {
   readonly kind: "refund" | "payout";
   readonly id: string;
   readonly onClose: () => void;
+  readonly onUpdated?: () => void;
 };
 
-export function OrganizerFinanceDetailDialog({ kind, id, onClose }: Props) {
+export function OrganizerFinanceDetailDialog({
+  kind,
+  id,
+  onClose,
+  onUpdated,
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [resource, setResource] = useState<{
     readonly attempt: number;
@@ -112,7 +123,13 @@ export function OrganizerFinanceDetailDialog({ kind, id, onClose }: Props) {
         ) : kind === "refund" ? (
           <RefundDetails refund={record as OrganizerFinanceRefund} />
         ) : (
-          <PayoutDetails payout={record as OrganizerFinancePayout} />
+          <PayoutDetails
+            payout={record as OrganizerFinancePayout}
+            onCorrected={() => {
+              setAttempt((value) => value + 1);
+              onUpdated?.();
+            }}
+          />
         )}
       </div>
     </dialog>
@@ -173,9 +190,35 @@ function RefundDetails({
 
 function PayoutDetails({
   payout,
+  onCorrected,
 }: {
   readonly payout: OrganizerFinancePayout;
+  readonly onCorrected: () => void;
 }) {
+  const [accountHolder, setAccountHolder] = useState("");
+  const [accountNumber, setAccountNumber] = useState("");
+  const [bankCode, setBankCode] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  async function saveBank(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await correctPayoutBank(payout.event.id, {
+        accountHolder,
+        accountNumber,
+        bankCode,
+      });
+      onCorrected();
+    } catch {
+      setError(
+        "Không lưu được thông tin ngân hàng. Vui lòng kiểm tra và thử lại.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
   const status = financeStatusPresentation(payout.status);
   const breakdown = [
     ["Doanh thu gộp", payout.breakdown.grossAmount],
@@ -232,6 +275,58 @@ function PayoutDetails({
       </section>
       {payout.failureReason && (
         <Detail label="Lý do chưa chi trả" value={payout.failureReason} />
+      )}
+      {payout.bankCorrectionSubmitted && (
+        <p role="status">
+          Đã cập nhật thông tin ngân hàng. Đang chờ Admin gửi lại payout.
+        </p>
+      )}
+      {payout.canCorrectBank && (
+        <form
+          className="grid gap-3 rounded-lg border border-line p-4"
+          onSubmit={(event) => void saveBank(event)}
+        >
+          <h3 className="m-0 font-bold">Cập nhật tài khoản nhận tiền</h3>
+          <input
+            aria-label="Tên chủ tài khoản"
+            placeholder="Tên chủ tài khoản"
+            required
+            maxLength={50}
+            value={accountHolder}
+            onChange={(event) => setAccountHolder(event.target.value)}
+            className="rounded border border-line p-3"
+          />
+          <input
+            aria-label="Số tài khoản"
+            placeholder="Số tài khoản"
+            required
+            maxLength={100}
+            value={accountNumber}
+            onChange={(event) => setAccountNumber(event.target.value)}
+            className="rounded border border-line p-3"
+          />
+          <input
+            aria-label="Mã SWIFT/BIC"
+            placeholder="Mã SWIFT/BIC"
+            required
+            maxLength={11}
+            value={bankCode}
+            onChange={(event) => setBankCode(event.target.value)}
+            className="rounded border border-line p-3"
+          />
+          {error && (
+            <p role="alert" className="text-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={saving}
+            className="min-h-11 rounded bg-pine px-4 font-bold text-paper disabled:opacity-50"
+          >
+            {saving ? "Đang lưu…" : "Lưu thông tin ngân hàng"}
+          </button>
+        </form>
       )}
     </div>
   );

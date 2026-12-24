@@ -86,7 +86,7 @@ export function OrganizerEventEditPage({
   const [tierKeys, setTierKeys] = useState<string[]>([]);
   const persistedTiers = useRef(new Map<string, string>());
   const [tierMessage, setTierMessage] = useState("");
-  const locked = event?.status !== "DRAFT" && event?.status !== "REJECTED";
+  const locked = event?.status !== "REJECTED";
 
   useEffect(() => {
     let active = true;

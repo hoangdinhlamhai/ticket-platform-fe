@@ -100,6 +100,11 @@ export function PayoutList({ payouts, navigate }: Props) {
                 >
                   {payoutStatusLabel(payout.status)}
                 </span>
+                {payout.bankCorrectionSubmitted && (
+                  <small className="block text-success">
+                    BTC đã sửa ngân hàng
+                  </small>
+                )}
               </td>
               <td className="whitespace-nowrap px-4 py-4 text-ink-soft">
                 {formatDate(payout.createdAt)}

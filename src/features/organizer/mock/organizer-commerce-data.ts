@@ -7,8 +7,8 @@ import type {
 
 export const ORGANIZER_TICKET_TIER_FIXTURES: readonly OrganizerTicketTier[] = [
   {
-    id: "tier-draft-general",
-    eventId: "org-event-draft",
+    id: "tier-prelaunch-general",
+    eventId: "org-event-prelaunch",
     name: "Vé tiêu chuẩn",
     price: 280000,
     capacity: 120,
@@ -189,7 +189,7 @@ export const ORGANIZER_ORDER_FIXTURES: readonly OrganizerOrder[] = [
   },
   {
     id: "order-pending-01",
-    eventId: "org-event-draft",
+    eventId: "org-event-prelaunch",
     buyerName: "Đỗ Thu Hà",
     buyerEmail: "ha.do@example.com",
     buyerPhone: "0968 111 222",
@@ -197,9 +197,13 @@ export const ORGANIZER_ORDER_FIXTURES: readonly OrganizerOrder[] = [
     createdAt: "2026-09-01T11:00:00+07:00",
     paidAt: null,
     items: [
-      { ticketTierId: "tier-draft-general", quantity: 1, unitPrice: 280000 },
+      {
+        ticketTierId: "tier-prelaunch-general",
+        quantity: 1,
+        unitPrice: 280000,
+      },
     ],
-    ticketTierIds: ["tier-draft-general"],
+    ticketTierIds: ["tier-prelaunch-general"],
     total: 280000,
   },
   {

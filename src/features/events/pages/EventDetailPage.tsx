@@ -16,6 +16,7 @@ import { useTicketSelection } from "../hooks/useTicketSelection.ts";
 import type { EventDetailView, EventPosterTone } from "../types/event.ts";
 
 type Props = {
+  authStatus: "restoring" | "anonymous" | "authenticated";
   eventId: string;
   onNavigate: (path: AttendeePath) => void;
   onStartCheckout: (selection: PrimaryCheckoutSelection) => void;
@@ -103,7 +104,12 @@ export function EventDetailPage(props: Props) {
   return <EventDetailLoader key={props.eventId} {...props} />;
 }
 
-function EventDetailLoader({ eventId, onNavigate, onStartCheckout }: Props) {
+function EventDetailLoader({
+  eventId,
+  authStatus,
+  onNavigate,
+  onStartCheckout,
+}: Props) {
   const [state, setState] = useState<DetailState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const goBack = () => onNavigate("/");
@@ -134,6 +140,13 @@ function EventDetailLoader({ eventId, onNavigate, onStartCheckout }: Props) {
       active = false;
     };
   }, [eventId, attempt]);
+
+  useEffect(() => {
+    if (state.status !== "ready" || authStatus !== "authenticated") return;
+    void eventApi.recordView(eventId).catch(() => {
+      // View tracking must not interrupt the detail page.
+    });
+  }, [authStatus, eventId, state.status]);
 
   if (state.status === "loading")
     return (

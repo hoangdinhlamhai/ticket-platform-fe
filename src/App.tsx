@@ -109,11 +109,13 @@ function AttendeePage({
   pathname,
   state,
   actions,
+  authStatus,
 }: {
   route: AttendeeRoute;
   pathname: string;
   state: State;
   actions: Actions;
+  authStatus: "restoring" | "anonymous" | "authenticated";
 }) {
   const eventId = getAttendeeEventId(pathname) ?? "";
   if (route === "saved-events")
@@ -128,6 +130,7 @@ function AttendeePage({
       <EventDetailPage
         key={pathname}
         eventId={eventId}
+        authStatus={authStatus}
         onNavigate={actions.navigate}
         onStartCheckout={actions.startCheckout}
       />
@@ -244,6 +247,7 @@ function AttendeePage({
     );
   return (
     <EventDiscoveryPage
+      authStatus={authStatus}
       onNavigate={actions.navigate}
       onNoticeChange={actions.notice}
     />
@@ -573,6 +577,7 @@ function AttendeeApplication() {
         pathname={pathname}
         state={state}
         actions={actions}
+        authStatus={auth.status}
       />
     </AttendeeLayout>
   );

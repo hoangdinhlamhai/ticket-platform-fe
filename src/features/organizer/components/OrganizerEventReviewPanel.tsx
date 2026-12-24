@@ -14,8 +14,6 @@ const labels = {
   APPROVED: "Đã duyệt",
   PENDING_REVIEW: "Chờ duyệt",
   REJECTED: "Từ chối",
-  DRAFT: "Bản nháp",
-  draft: "Bản nháp",
   pending_review: "Chờ Admin duyệt",
   changes_requested: "Cần chỉnh sửa",
   approved: "Đã được duyệt",
@@ -29,8 +27,6 @@ const tones = {
   APPROVED: "mint",
   PENDING_REVIEW: "blue",
   REJECTED: "coral",
-  DRAFT: "neutral",
-  draft: "neutral",
   pending_review: "blue",
   changes_requested: "coral",
   approved: "mint",
@@ -51,9 +47,7 @@ export function OrganizerEventReviewPanel({
     <section className="rounded-lg border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="m-0 text-xl font-extrabold">
-            Vòng đời xuất bản
-          </h2>
+          <h2 className="m-0 text-xl font-extrabold">Vòng đời xuất bản</h2>
         </div>
         <OrganizerStatusBadge
           label={labels[event.status]}

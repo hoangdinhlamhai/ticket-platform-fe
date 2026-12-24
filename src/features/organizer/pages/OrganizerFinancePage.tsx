@@ -550,7 +550,16 @@ export function OrganizerFinancePage() {
                 return {
                   key: payout.id,
                   cells: [
-                    <strong key="event">{payout.event.title}</strong>,
+                    <span key="event">
+                      <strong>{payout.event.title}</strong>
+                      {payout.canCorrectBank && (
+                        <small className="block text-error">
+                          {payout.bankCorrectionSubmitted
+                            ? "Đã sửa ngân hàng, chờ Admin gửi lại"
+                            : payout.failureReason}
+                        </small>
+                      )}
+                    </span>,
                     <strong key="amount">
                       {formatFinanceMoney(payout.amount)}
                     </strong>,
@@ -587,6 +596,7 @@ export function OrganizerFinancePage() {
         <OrganizerFinanceDetailDialog
           kind={selectedDetail.kind}
           id={selectedDetail.id}
+          onUpdated={() => setPayoutRetry((value) => value + 1)}
           onClose={() => setSelectedDetail(null)}
         />
       )}

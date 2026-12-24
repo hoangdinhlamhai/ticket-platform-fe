@@ -19,7 +19,6 @@ const statuses: readonly {
   value: OrganizerEventStatus | "all";
 }[] = [
   { label: "Tất cả trạng thái", value: "all" },
-  { label: "Bản nháp", value: "draft" },
   { label: "Chờ duyệt", value: "pending_review" },
   { label: "Cần chỉnh sửa", value: "changes_requested" },
   { label: "Đã duyệt", value: "approved" },

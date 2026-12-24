@@ -157,7 +157,7 @@ export function organizerWorkspaceReducer(
         endAt: input.endAt,
         venue: venue.trim(),
         city: city.trim(),
-        status: "draft" as const,
+        status: "pending_review" as const,
         reviewFeedback: null,
         ...(input.thumbnail === undefined
           ? {}
@@ -211,7 +211,7 @@ export function organizerWorkspaceReducer(
       const current = state.events.find((event) => event.id === action.eventId);
       if (
         !current ||
-        !["draft", "changes_requested"].includes(current.status)
+        !["changes_requested", "rejected"].includes(current.status)
       ) {
         return rejected(
           state,

@@ -18,6 +18,10 @@ export function mapPublicEventToCard(
     : null;
   return {
     id: event.id,
+    seatSelectionMode:
+      event.seatMap?.mode === "ASSIGNED_SEATING"
+        ? "ASSIGNED_SEATING"
+        : "NO_SELECTION",
     title: event.title,
     category: event.category.name,
     date: new Date(event.startAt).toLocaleDateString("vi-VN"),

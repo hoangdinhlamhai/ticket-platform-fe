@@ -1,4 +1,13 @@
 import axiosClient from "../../../api/axiosClient.ts";
+
+export const correctPayoutBank = (
+  eventId: string,
+  data: { accountHolder: string; accountNumber: string; bankCode: string },
+) =>
+  axiosClient.post(
+    `/events/${encodeURIComponent(eventId)}/payout-bank-correction`,
+    data,
+  );
 import type {
   OrganizerFinanceFilters,
   OrganizerFinancePage,

@@ -1,5 +1,4 @@
 export const ORGANIZER_EVENT_STATUSES = [
-  "draft",
   "pending_review",
   "changes_requested",
   "approved",
@@ -11,7 +10,6 @@ export const ORGANIZER_EVENT_STATUSES = [
 ] as const;
 export type OrganizerEventStatus =
   | (typeof ORGANIZER_EVENT_STATUSES)[number]
-  | "DRAFT"
   | "PENDING_REVIEW"
   | "APPROVED"
   | "REJECTED";

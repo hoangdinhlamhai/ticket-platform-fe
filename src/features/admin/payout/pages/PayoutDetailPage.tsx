@@ -102,7 +102,10 @@ export function PayoutDetailPage({ payoutId, navigate }: Props) {
       ? result
       : { payoutId, payout: null, loading: true, error: "" };
 
-  async function submitDecision(action: "approve" | "reject", reason = "") {
+  async function submitDecision(
+    action: "approve" | "reject" | "retry",
+    reason = "",
+  ) {
     if (!current.payout) return;
     setDecision(null);
     setIsWorking(true);
@@ -110,14 +113,11 @@ export function PayoutDetailPage({ payoutId, navigate }: Props) {
     setNotice("");
 
     try {
-      if (action === "approve") {
-        const { data } = await adminPayoutApi.approve(payoutId);
-        setResult((previous) => ({
-          ...previous,
-          payout: previous.payout
-            ? { ...previous.payout, status: data.payout.status }
-            : previous.payout,
-        }));
+      if (action === "approve" || action === "retry") {
+        if (action === "retry") await adminPayoutApi.retry(payoutId);
+        else await adminPayoutApi.approve(payoutId);
+        const { data } = await adminPayoutApi.findById(payoutId);
+        setResult((previous) => ({ ...previous, payout: data.payout }));
         setNotice(
           "Đã gửi lệnh payout sang Xendit. Trạng thái sẽ cập nhật qua webhook.",
         );
@@ -181,6 +181,15 @@ export function PayoutDetailPage({ payoutId, navigate }: Props) {
           setActionError("");
           setNotice("");
           void submitDecision("approve");
+        }}
+        onRetry={() => void submitDecision("retry")}
+        onOpenRefund={(id) => {
+          navigate("/admin/refunds");
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `/admin/refunds?refundId=${encodeURIComponent(id)}`,
+          );
         }}
         onReject={() => {
           setActionError("");

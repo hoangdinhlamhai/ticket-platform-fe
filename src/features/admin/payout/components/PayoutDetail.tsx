@@ -5,7 +5,9 @@ type Props = {
   payout: AdminPayout;
   onBack: () => void;
   onApprove: () => void;
+  onRetry: () => void;
   onReject: () => void;
+  onOpenRefund: (id: string) => void;
   isWorking: boolean;
 };
 
@@ -38,7 +40,9 @@ export function PayoutDetail({
   payout,
   onBack,
   onApprove,
+  onRetry,
   onReject,
+  onOpenRefund,
   isWorking,
 }: Props) {
   const canApprove = Boolean(
@@ -167,6 +171,44 @@ export function PayoutDetail({
         )}
       </section>
 
+      {Boolean(payout.failedRefunds?.length) && (
+        <section className="rounded-lg border border-error/40 bg-error/10 p-5">
+          <h2 className="m-0 text-xl font-extrabold">
+            Refund th?t b?i c?n x? l?
+          </h2>
+          <p className="mt-2 text-sm">
+            H?y retry ho?c x? l? c?c refund n?y tr??c khi duy?t payout.
+          </p>
+          <ul className="mt-4 grid gap-3">
+            {payout.failedRefunds?.map((refund) => (
+              <li
+                key={refund.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded border border-error/30 bg-surface p-3"
+              >
+                <div>
+                  <p className="font-bold">
+                    ??n {refund.orderId ?? "?"} ?{" "}
+                    {formatMoney(refund.amount, payout.currency)}
+                  </p>
+                  {refund.failureReason && (
+                    <p className="mt-1 text-sm text-error">
+                      {refund.failureReason}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="min-h-11 rounded border border-error px-4 font-bold text-error"
+                  onClick={() => onOpenRefund(refund.id)}
+                >
+                  Xem refund v? retry
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {payout.status === "PENDING_APPROVAL" && (
         <section className="rounded-lg border border-line bg-surface p-5">
           {payout.failureReason && (
@@ -192,12 +234,40 @@ export function PayoutDetail({
             <button
               className="min-h-11 rounded bg-pine px-4 font-extrabold text-paper disabled:cursor-not-allowed disabled:opacity-50"
               type="button"
-              disabled={isWorking || !canApprove}
+              disabled={
+                isWorking ||
+                !canApprove ||
+                Boolean(payout.failedRefunds?.length)
+              }
               onClick={onApprove}
             >
               {isWorking ? "Đang gửi lệnh…" : "Gửi lệnh chi"}
             </button>
           </div>
+        </section>
+      )}
+      {(["FAILED", "REJECTED"].includes(payout.status) ||
+        (payout.status === "PROCESSING" &&
+          !payout.providerPayoutId &&
+          payout.failureReason)) && (
+        <section className="rounded-lg border border-line bg-surface p-5">
+          {payout.failureReason && (
+            <p className="text-error">{payout.failureReason}</p>
+          )}
+          {payout.bankCorrectionNeeded && (
+            <p>Đang chờ ban tổ chức sửa thông tin ngân hàng.</p>
+          )}
+          {payout.bankCorrectionSubmitted && (
+            <p>Ban tổ chức đã cập nhật thông tin ngân hàng.</p>
+          )}
+          <button
+            type="button"
+            disabled={isWorking || payout.bankCorrectionNeeded}
+            onClick={onRetry}
+            className="min-h-11 rounded bg-pine px-4 font-bold text-paper disabled:opacity-50"
+          >
+            Retry payout
+          </button>
         </section>
       )}
     </section>

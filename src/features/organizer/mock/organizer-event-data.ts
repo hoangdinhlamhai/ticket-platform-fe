@@ -2,13 +2,13 @@ import type { OrganizerEvent } from "../types/organizer-event.ts";
 
 export const ORGANIZER_EVENT_FIXTURES: readonly OrganizerEvent[] = [
   {
-    id: "org-event-draft",
+    id: "org-event-prelaunch",
     title: "Lễ hội Âm thanh Đương đại",
     startAt: "2026-11-12T19:30:00+07:00",
     endAt: "2026-11-12T22:30:00+07:00",
     venue: "Nhà hát Thành phố",
     city: "TP. Hồ Chí Minh",
-    status: "draft",
+    status: "pending_review",
     reviewFeedback: null,
   },
   {

@@ -1,7 +1,8 @@
 export type EventApi = typeof import("../features/events/api/eventApi.ts");
 export type EventReviewDecision = "APPROVED" | "REJECTED";
 export type EventVisibility = "PUBLIC" | "LINK_ONLY";
-export type EventStatus = "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+export type EventStatus =
+  "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "COMPLETED" | "CANCELLED";
 export type EventCategory = { id: string; name: string };
 export type EventLocation = { id: string; name: string };
 export type EventAddress = {
@@ -81,7 +82,7 @@ export type PublicEvent = {
   organizerLogo: string | null;
   category: { name: string };
   location: EventAddress;
-  seatMap?: { imageUrl: string | null } | null;
+  seatMap?: { imageUrl: string | null; mode?: string } | null;
   ticketTypes: EventTicketType[];
 };
 export type OwnerEvent = PublicEvent & {
@@ -136,6 +137,9 @@ export type UploadResponse = { url: string };
 export type EventListResponse = { events: OwnerEvent[] };
 export type PublicEventResponse = { event: PublicEvent };
 export type PublicEventListResponse = { events: PublicEvent[] };
+export type RecommendedEventListResponse = PublicEventListResponse & {
+  personalized: boolean;
+};
 export type SavedEventListResponse = { events: PublicEvent[] };
 export type EventReportResponse = { report: OrganizerEventReport };
 export type EventReviewResponse = EventApiResponse;

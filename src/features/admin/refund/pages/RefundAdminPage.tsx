@@ -42,7 +42,9 @@ export function RefundAdminPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get("refundId"),
+  );
   const [selectedRefund, setSelectedRefund] = useState<AdminRefund | null>(
     null,
   );

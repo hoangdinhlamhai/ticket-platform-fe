@@ -173,11 +173,15 @@ function unsupported(
   };
 }
 
-const OWNER_STATUS_TO_ORGANIZER: Record<string, OrganizerEventStatus> = {
-  DRAFT: "draft",
+const OWNER_STATUS_TO_ORGANIZER: Record<
+  import("../../../types/event.ts").EventStatus,
+  OrganizerEventStatus
+> = {
   PENDING_REVIEW: "pending_review",
   APPROVED: "approved",
   REJECTED: "rejected",
+  COMPLETED: "ended",
+  CANCELLED: "cancelled",
 };
 
 function toWorkspaceEvent(
@@ -190,7 +194,7 @@ function toWorkspaceEvent(
     endAt: event.endAt,
     venue: event.venueName ?? "",
     city: event.location.province.name,
-    status: OWNER_STATUS_TO_ORGANIZER[event.status] ?? "draft",
+    status: OWNER_STATUS_TO_ORGANIZER[event.status],
     reviewFeedback: event.rejectionReason,
     thumbnail: event.thumbnail,
     coverImage: event.coverImage,

@@ -22,8 +22,35 @@ export function SavedEventsPage({ onNavigate, onNoticeChange }: Props) {
     const load = async () => {
       try {
         const { data } = await eventApi.findSaved();
-        if (active)
-          setEvents(data.events.map(mapPublicEventToCard));
+        const completeEvents = await Promise.all(
+          data.events.map(async (event) => {
+            let completeEvent = event;
+            try {
+              if (!event.ticketTypes?.length) {
+                const { data: detail } = await eventApi.findPublicById(
+                  event.id,
+                );
+                completeEvent = detail.event;
+              }
+            } catch {
+              // Keep the saved event visible when its detail request fails.
+            }
+            if (completeEvent.seatMap?.mode) return completeEvent;
+            try {
+              const { data: map } = await eventApi.findPublicSeatMap(event.id);
+              return {
+                ...completeEvent,
+                seatMap: {
+                  imageUrl: completeEvent.seatMap?.imageUrl ?? null,
+                  mode: map.seatMap.mode,
+                },
+              };
+            } catch {
+              return completeEvent;
+            }
+          }),
+        );
+        if (active) setEvents(completeEvents.map(mapPublicEventToCard));
       } catch (cause: unknown) {
         if (active)
           setError(

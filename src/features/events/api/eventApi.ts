@@ -11,6 +11,7 @@ import type {
   EventCategory,
   EventLocation,
   PublicEventListResponse,
+  RecommendedEventListResponse,
   PublicEventResponse,
   SavedEventListResponse,
   OrganizerReportRangeInput,
@@ -29,8 +30,16 @@ const setPayout = (id: string, data: EventPayoutInfo) =>
 const reporting = (id: string, params?: OrganizerReportRangeInput) =>
   axiosClient.get<EventReportResponse>(`/events/${id}/reporting`, { params });
 const findPublic = () => axiosClient.get<PublicEventListResponse>("/events");
+const findRecommended = () =>
+  axiosClient.get<RecommendedEventListResponse>("/events/recommended");
+const recordView = (id: string) =>
+  axiosClient.post(`/events/${encodeURIComponent(id)}/view`);
 const findPublicById = (id: string) =>
   axiosClient.get<PublicEventResponse>(`/events/${encodeURIComponent(id)}`);
+const findPublicSeatMap = (id: string) =>
+  axiosClient.get<{ seatMap: { mode: string } }>(
+    `/events/${encodeURIComponent(id)}/seat-map`,
+  );
 const findPending = () =>
   axiosClient.get<EventListResponse>("/admin/events/pending-review");
 const categories = () =>
@@ -77,12 +86,15 @@ const removeSave = (id: string) =>
   );
 
 export {
+  findPublicSeatMap,
   create,
   findMine,
   submitReview,
   setPayout,
   reporting,
   findPublic,
+  findRecommended,
+  recordView,
   findPublicById,
   findSaved,
   addSave,

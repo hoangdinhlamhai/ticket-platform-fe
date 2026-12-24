@@ -6,7 +6,7 @@ import type {
 } from "../types/admin-payout.ts";
 
 export type PayoutStatusFilter =
-  "ALL" | "PENDING_APPROVAL" | "PROCESSING" | "APPROVED";
+  "ALL" | "PENDING_APPROVAL" | "READY_RETRY" | "PROCESSING" | "APPROVED";
 
 export const findPending = (status: PayoutStatusFilter = "ALL", page = 1) =>
   axiosClient.get<PendingPayoutsResponse>("/admin/payouts/pending", {
@@ -22,6 +22,11 @@ export const approve = (id: string, reason?: string) =>
   axiosClient.post<AdminPayoutActionResponse>(
     `/admin/payouts/${encodeURIComponent(id)}/approve`,
     { reason },
+  );
+
+export const retry = (id: string) =>
+  axiosClient.post<AdminPayoutActionResponse>(
+    `/admin/payouts/${encodeURIComponent(id)}/retry`,
   );
 
 export const reject = (id: string, reason: string) =>

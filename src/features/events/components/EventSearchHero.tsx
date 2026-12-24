@@ -33,7 +33,7 @@ export function EventSearchHero({
 
   return (
     <section
-      className="relative overflow-hidden bg-pine text-paper"
+      className="relative min-h-svh snap-start overflow-hidden bg-pine text-paper"
       aria-labelledby="attendee-home-title"
     >
       <div

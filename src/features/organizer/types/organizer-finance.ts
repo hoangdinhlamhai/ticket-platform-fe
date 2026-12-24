@@ -65,6 +65,8 @@ export type OrganizerFinancePayout = {
   readonly status: string;
   readonly providerReference: string | null;
   readonly failureReason: string | null;
+  readonly canCorrectBank: boolean;
+  readonly bankCorrectionSubmitted: boolean;
   readonly approvedAt: string | null;
   readonly completedAt: string | null;
   readonly createdAt: string;
