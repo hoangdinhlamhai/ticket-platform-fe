@@ -36,7 +36,6 @@ export type OrganizerEventFormValues = OrganizerEventInput & {
   organizerName: string;
   organizerBio: string;
   organizerLogo: string;
-  visibility: "public" | "link_only";
   confirmationMessage: string;
   seatingChartImage: string;
   tiers: OrganizerTicketTierDraft[];
@@ -119,7 +118,6 @@ function initialValues(
     organizerName: event?.organizerName ?? "",
     organizerBio: event?.organizerBio ?? "",
     organizerLogo: event?.organizerLogo ?? "",
-    visibility: event?.visibility ?? "public",
     confirmationMessage: event?.confirmationMessage ?? "",
     seatingChartImage: event?.seatingChartImage ?? "",
     scheduleSummary: "",
@@ -234,7 +232,6 @@ export function useOrganizerEventForm(
     organizerName: values.organizerName || undefined,
     organizerBio: sanitizeOrganizerHtml(values.organizerBio),
     organizerLogo: values.organizerLogo || undefined,
-    visibility: values.visibility,
     confirmationMessage: values.confirmationMessage.slice(0, 500) || undefined,
     seatingChartImage: values.seatingChartImage || undefined,
   });

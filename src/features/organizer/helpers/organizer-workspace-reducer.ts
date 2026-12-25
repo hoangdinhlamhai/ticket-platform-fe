@@ -180,9 +180,6 @@ export function organizerWorkspaceReducer(
         ...(input.organizerLogo === undefined
           ? {}
           : { organizerLogo: input.organizerLogo }),
-        ...(input.visibility === undefined
-          ? {}
-          : { visibility: input.visibility }),
         ...(input.confirmationMessage === undefined
           ? {}
           : { confirmationMessage: input.confirmationMessage }),
@@ -255,9 +252,6 @@ export function organizerWorkspaceReducer(
         ...(action.patch.organizerLogo === undefined
           ? {}
           : { organizerLogo: action.patch.organizerLogo }),
-        ...(action.patch.visibility === undefined
-          ? {}
-          : { visibility: action.patch.visibility }),
         ...(action.patch.confirmationMessage === undefined
           ? {}
           : { confirmationMessage: action.patch.confirmationMessage }),

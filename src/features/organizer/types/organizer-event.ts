@@ -13,7 +13,6 @@ export type OrganizerEventStatus =
   | "PENDING_REVIEW"
   | "APPROVED"
   | "REJECTED";
-export type OrganizerEventVisibility = "public" | "link_only";
 
 export type OrganizerEvent = {
   readonly id: string;
@@ -36,7 +35,6 @@ export type OrganizerEvent = {
   readonly organizerName?: string | null;
   readonly organizerBio?: string | null;
   readonly organizerLogo?: string | null;
-  readonly visibility?: OrganizerEventVisibility;
   readonly confirmationMessage?: string | null;
   readonly seatingChartImage?: string;
 };

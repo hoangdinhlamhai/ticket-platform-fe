@@ -206,9 +206,6 @@ function AdminEventDetailLoader({
             )}
             <dl className="m-0 grid content-start grid-cols-1 gap-x-5 gap-y-3 sm:grid-cols-2">
               <DetailField label="Danh mục">{event.category.name}</DetailField>
-              <DetailField label="Chế độ hiển thị">
-                {event.visibility}
-              </DetailField>
               <DetailField label="Địa điểm" className="sm:col-span-2">
                 {location || "Chưa có địa chỉ"}
               </DetailField>

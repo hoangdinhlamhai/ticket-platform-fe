@@ -29,7 +29,6 @@ export function toEditValues(event: OwnerEvent): OrganizerEventFormValues {
     organizerName: event.organizerName ?? "",
     organizerBio: event.organizerBio ?? "",
     organizerLogo: event.organizerLogo ?? "",
-    visibility: event.visibility === "PUBLIC" ? "public" : "link_only",
     confirmationMessage: event.confirmationMessage ?? "",
     seatingChartImage: event.seatMap?.imageUrl ?? "",
     scheduleSummary: "",
@@ -84,7 +83,6 @@ export function toEditPayload(
     organizerName: values.organizerName,
     organizerBio: sanitizeOrganizerHtml(values.organizerBio),
     organizerLogo: values.organizerLogo,
-    visibility: values.visibility === "public" ? "PUBLIC" : "LINK_ONLY",
     confirmationMessage: values.confirmationMessage,
   };
 }

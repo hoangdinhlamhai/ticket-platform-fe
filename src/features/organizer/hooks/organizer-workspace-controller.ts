@@ -207,7 +207,6 @@ function toWorkspaceEvent(
     organizerName: event.organizerName,
     organizerBio: event.organizerBio,
     organizerLogo: event.organizerLogo,
-    visibility: event.visibility === "PUBLIC" ? "public" : "link_only",
     confirmationMessage: event.confirmationMessage ?? undefined,
   };
 }
@@ -226,12 +225,6 @@ function toEventUpdatePayload(
     organizerName: patch.organizerName,
     organizerBio: patch.organizerBio,
     organizerLogo: patch.organizerLogo,
-    visibility:
-      patch.visibility === "public"
-        ? "PUBLIC"
-        : patch.visibility === "link_only"
-          ? "LINK_ONLY"
-          : undefined,
     confirmationMessage: patch.confirmationMessage,
     seatingChartImage: patch.seatingChartImage,
     categoryId: patch.categoryId,
@@ -499,11 +492,6 @@ export function createOrganizerWorkspaceController() {
         organizerBio: input.organizerBio,
         organizerLogo,
         confirmationMessage: input.confirmationMessage ?? undefined,
-        visibility: (input.visibility === "public"
-          ? "PUBLIC"
-          : input.visibility === "link_only"
-            ? "LINK_ONLY"
-            : undefined) as "PUBLIC" | "LINK_ONLY" | undefined,
         seatingChartImage,
         categoryId: input.categoryId ?? "",
         location:

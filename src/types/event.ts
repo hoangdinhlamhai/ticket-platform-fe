@@ -1,6 +1,5 @@
 export type EventApi = typeof import("../features/events/api/eventApi.ts");
 export type EventReviewDecision = "APPROVED" | "REJECTED";
-export type EventVisibility = "PUBLIC" | "LINK_ONLY";
 export type EventStatus =
   "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "COMPLETED" | "CANCELLED";
 export type EventCategory = { id: string; name: string };
@@ -56,7 +55,6 @@ export type EventCreatePayload = {
   organizerName?: string | null;
   organizerBio?: string | null;
   organizerLogo?: string | null;
-  visibility?: EventVisibility;
   confirmationMessage?: string | null;
   seatingChartImage?: string | null;
   categoryId: string;
@@ -90,7 +88,6 @@ export type OwnerEvent = PublicEvent & {
   locationId: string;
   organizerId: string;
   status: EventStatus;
-  visibility: EventVisibility;
   rejectionReason: string | null;
   confirmationMessage: string | null;
   payoutInfo?: EventPayoutInfo | null;

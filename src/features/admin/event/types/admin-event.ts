@@ -8,7 +8,6 @@ export type AdminEventListItem = {
   id: string;
   title: string;
   status: string;
-  visibility: string;
   startAt: string;
   endAt: string;
   venueName?: string | null;
