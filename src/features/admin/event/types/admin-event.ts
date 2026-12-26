@@ -1,5 +1,6 @@
 import type {
   EventReviewDecision,
+  EventReviewRound,
   EventTicketType,
 } from "../../../../types/event.ts";
 import type { SeatMap } from "../../../seat-map/types/seat-map.ts";
@@ -34,6 +35,7 @@ export type AdminEventDetail = AdminEventListItem & {
   organizerLogo: string | null;
   reviewedAt: string | null;
   reviewedBy: { id: string; fullName: string; email: string } | null;
+  reviewHistory: EventReviewRound[];
   ticketTypes: EventTicketType[];
   seatMap: {
     id: string;

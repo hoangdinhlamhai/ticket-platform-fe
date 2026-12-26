@@ -29,6 +29,7 @@ export const refundStatusPresentation: Record<
   REJECTED: {
     label: "Không được chấp thuận",
     className: "border-line bg-paper-deep text-ink-soft",
-    description: "Yêu cầu không đáp ứng điều kiện hoàn tiền của đơn hàng.",
+    description:
+      "Yêu cầu này đã bị từ chối. Nếu đơn vẫn đủ điều kiện, bạn có thể tạo yêu cầu mới.",
   },
 };

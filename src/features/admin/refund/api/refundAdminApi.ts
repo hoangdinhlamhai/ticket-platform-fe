@@ -45,10 +45,14 @@ export const findRefundById = (id: string) =>
     `/admin/refunds/${encodeURIComponent(id)}`,
   );
 
-export const decideRefund = (id: string, decision: "APPROVED" | "REJECTED") =>
+export const decideRefund = (
+  id: string,
+  decision: "APPROVED" | "REJECTED",
+  reason?: string,
+) =>
   axiosClient.post<AdminRefundResponse>(
     `/admin/refunds/${encodeURIComponent(id)}/decision`,
-    { decision },
+    { decision, ...(reason?.trim() ? { reason: reason.trim() } : {}) },
   );
 
 export const retryRefund = (id: string) =>

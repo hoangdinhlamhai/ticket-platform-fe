@@ -1,7 +1,5 @@
 import { useCallback, useRef, useState, type FormEvent } from "react";
-import { findMineById } from "../api/organizerEventApi.ts";
 import { uploadImage } from "../../events/api/eventApi.ts";
-import { create as createSeatMap } from "../../seat-map/api/seatMapApi.ts";
 import { toSeatMapWritePayload } from "../../seat-map/helpers/seat-map-payload.ts";
 import { OrganizerPageHeader } from "../components/OrganizerPageHeader.tsx";
 import { OrganizerEventFormLayout } from "../components/create-event/OrganizerEventFormLayout.tsx";
@@ -16,10 +14,7 @@ import {
 import type { OrganizerEventFinance } from "../types/organizer-event.ts";
 import type { SeatMap } from "../../seat-map/types/seat-map.ts";
 import type { OrganizerPath } from "../../../routes/organizer-route.ts";
-import {
-  resolveOrganizerCreateRedirect,
-  type OrganizerCreateRedirect,
-} from "../helpers/resolve-organizer-create-redirect.ts";
+import { resolveOrganizerCreateRedirect } from "../helpers/resolve-organizer-create-redirect.ts";
 import type { OrganizerWorkspaceController } from "../hooks/organizer-workspace-controller.ts";
 
 type Props = {
@@ -46,7 +41,6 @@ export function OrganizerEventCreatePage({
   const uploadedSeatMapImageUrl = useRef<string | null>(null);
   const seatMapError = "";
   const [seatMapSaveError, setSeatMapSaveError] = useState<string | null>(null);
-  const pendingSeatMapCreate = useRef<string | null>(null);
   const [tierKeys, setTierKeys] = useState<string[]>([]);
   const tiers = form.values.tiers;
 
@@ -134,55 +128,33 @@ export function OrganizerEventCreatePage({
         return;
       }
     }
-    const imageUrl =
-      uploadedSeatMapImageUrl.current ?? seatMap?.imageUrl ?? null;
-    let eventId = pendingSeatMapCreate.current;
-    let redirect: OrganizerCreateRedirect | null = eventId
-      ? { path: "/organizer/events" as const, clearDirtyFirst: true as const }
-      : null;
-
-    if (!eventId) {
-      const result = await workspace.createEvent(
-        { ...form.toInput(), seatingChartImage: undefined },
-        tiers,
-        form.values.finance,
-      );
-      redirect = resolveOrganizerCreateRedirect(result);
-      if (!result || !redirect) return;
-      eventId = result.targetIds.eventId;
-      if (seatMap) pendingSeatMapCreate.current = eventId;
-    }
-    if (!eventId || !redirect) return;
-
-    if (seatMap) {
-      try {
-        const { data } = await findMineById(eventId);
-        const ticketTypes = data.event.ticketTypes ?? [];
-        const ticketTypeIds: Record<string, string> = {};
-        tiers.forEach((tier, index) => {
-          const key = tierKeys[index];
-          const persisted = ticketTypes.find(
-            (ticket) =>
-              ticket.name === tier.name &&
-              ticket.price === tier.price &&
-              ticket.quantity === tier.capacity,
-          );
-          if (key && persisted) ticketTypeIds[key] = persisted.id;
-        });
-        await createSeatMap(
-          eventId,
-          toSeatMapWritePayload({ ...seatMap, imageUrl }, ticketTypeIds),
-        );
-        pendingSeatMapCreate.current = null;
-        setSeatMapImageFile(null);
-      } catch {
-        setSeatMapSaveError(
-          "Sự kiện đã tạo nhưng chưa lưu được sơ đồ ghế. Hãy gửi lại để lưu sơ đồ mà không tạo trùng sự kiện.",
-        );
-        return;
-      }
-    }
-
+    const ticketTypeIds = tiers.map(
+      (_, index) => tierKeys[index] ?? crypto.randomUUID(),
+    );
+    const seatMapPayload = seatMap
+      ? toSeatMapWritePayload(
+          {
+            ...seatMap,
+            imageUrl:
+              uploadedSeatMapImageUrl.current ?? seatMap.imageUrl ?? null,
+          },
+          Object.fromEntries(
+            ticketTypeIds.map((id, index) => [
+              tierKeys[index] ?? `ticket-tier-${index}`,
+              id,
+            ]),
+          ),
+        )
+      : undefined;
+    const result = await workspace.createEvent(
+      { ...form.toInput(), seatingChartImage: undefined },
+      tiers,
+      form.values.finance,
+      seatMapPayload,
+      seatMapPayload ? ticketTypeIds : undefined,
+    );
+    const redirect = resolveOrganizerCreateRedirect(result);
+    if (!redirect) return;
     setSeatMapSaveError(null);
     if (redirect.clearDirtyFirst) form.markSaved();
     onNavigatePreservingNotice(redirect.path);
@@ -246,7 +218,7 @@ export function OrganizerEventCreatePage({
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-7">
-      <OrganizerPageHeader eyebrow="TẠO SỰ KIỆN" title="Bắt đầu từ bản nháp.">
+      <OrganizerPageHeader eyebrow="TẠO SỰ KIỆN" title="Tạo sự kiện">
         <p>
           Hoàn thiện từng bước. Sự kiện sẽ được gửi cho Admin duyệt ngay sau khi
           bạn nhấn xác nhận ở bước cuối.
@@ -261,6 +233,7 @@ export function OrganizerEventCreatePage({
         seatMapLoading={false}
         seatMapError={seatMapError}
         submitLabel="Gửi sự kiện"
+        submitWarning="Sau khi gửi duyệt, bạn không thể sửa sự kiện hoặc sơ đồ ghế. Vui lòng kiểm tra kỹ thông tin trước khi gửi."
         onSubmit={submit}
         onNext={next}
         onPrevious={() => setStep((value) => value - 1)}

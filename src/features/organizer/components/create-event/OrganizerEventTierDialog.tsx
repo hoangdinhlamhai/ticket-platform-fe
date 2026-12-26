@@ -55,6 +55,20 @@ function toFields(
     : empty(startAt, endAt);
 }
 
+function toDraft(fields: Fields): OrganizerTicketTierDraft {
+  return {
+    name: fields.name,
+    price: Number(fields.price),
+    capacity: Number(fields.capacity),
+    minPerOrder: Number(fields.minPerOrder),
+    perOrderLimit: Number(fields.perOrderLimit),
+    salesStartAt: fields.salesStartAt,
+    salesEndAt: fields.salesEndAt,
+    description: fields.description,
+    ...(fields.image ? { image: fields.image } : {}),
+  };
+}
+
 export function OrganizerEventTierDialog({
   open,
   tier,
@@ -82,23 +96,32 @@ export function OrganizerEventTierDialog({
     else returnFocus?.focus();
   }, [open, returnFocus]);
   if (!open) return null;
-  const update = (name: keyof Fields, value: string) =>
+  const update = (name: keyof Fields, value: string) => {
     setFields((current) => ({ ...current, [name]: value }));
+    setMessage("");
+  };
+  const draft = toDraft(fields);
+  const validation = validateOrganizerTicketTier(draft);
+  const orderLimitsInvalid =
+    fields.minPerOrder !== "" &&
+    fields.perOrderLimit !== "" &&
+    Number.isInteger(draft.minPerOrder) &&
+    Number.isInteger(draft.perOrderLimit) &&
+    draft.minPerOrder! > draft.perOrderLimit;
+  const saleWindowInvalid =
+    fields.salesStartAt !== "" &&
+    fields.salesEndAt !== "" &&
+    Date.parse(fields.salesEndAt) <= Date.parse(fields.salesStartAt);
+  const relationError = orderLimitsInvalid
+    ? validation.errors.minPerOrder
+    : saleWindowInvalid
+      ? validation.errors.salesEndAt
+      : undefined;
   const save = () => {
-    const draft: OrganizerTicketTierDraft = {
-      name: fields.name,
-      price: Number(fields.price),
-      capacity: Number(fields.capacity),
-      minPerOrder: Number(fields.minPerOrder),
-      perOrderLimit: Number(fields.perOrderLimit),
-      salesStartAt: fields.salesStartAt,
-      salesEndAt: fields.salesEndAt,
-      description: fields.description,
-      ...(fields.image ? { image: fields.image } : {}),
-    };
-    const result = validateOrganizerTicketTier(draft);
-    if (!result.valid) {
-      setMessage(Object.values(result.errors)[0] ?? "Kiểm tra lại loại vé.");
+    if (!validation.valid) {
+      setMessage(
+        Object.values(validation.errors)[0] ?? "Kiểm tra lại loại vé.",
+      );
       return;
     }
     onSave(draft);
@@ -148,12 +171,23 @@ export function OrganizerEventTierDialog({
                 className="mt-2 min-h-11 w-full rounded-md border border-line bg-surface px-3"
                 type={type}
                 min={type === "number" ? 0 : undefined}
+                aria-invalid={
+                  (orderLimitsInvalid &&
+                    (name === "minPerOrder" || name === "perOrderLimit")) ||
+                  (saleWindowInvalid &&
+                    (name === "salesStartAt" || name === "salesEndAt"))
+                }
                 value={fields[name]}
                 onChange={(event) => update(name, event.target.value)}
               />
             </label>
           ))}
         </div>
+        {relationError && (
+          <p className="mt-3 text-sm font-bold text-error" role="alert">
+            {relationError}
+          </p>
+        )}
         <label className="mt-4 block text-sm font-bold">
           Mô tả vé
           <textarea
@@ -162,7 +196,7 @@ export function OrganizerEventTierDialog({
             onChange={(event) => update("description", event.target.value)}
           />
         </label>
-        {message && (
+        {!relationError && message && (
           <p className="mt-3 text-sm font-bold text-error" role="alert">
             {message}
           </p>

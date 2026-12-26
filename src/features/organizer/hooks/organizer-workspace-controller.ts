@@ -28,6 +28,7 @@ import type {
   OrganizerOperationResult,
   OrganizerWorkspace,
 } from "../types/organizer-workspace.ts";
+import type { SeatMapWritePayload } from "../../seat-map/helpers/seat-map-payload.ts";
 
 type EventImageCategory = Parameters<typeof api.uploadImage>[1];
 
@@ -57,6 +58,8 @@ export type OrganizerWorkspaceController = {
     input: OrganizerEventInput,
     initialTicketTiers: readonly OrganizerInitialTicketTierInput[],
     finance?: OrganizerEventFinance,
+    seatMap?: SeatMapWritePayload,
+    ticketTypeIds?: readonly string[],
   ) => Promise<OrganizerOperationResult | null>;
   readonly updateEvent: (
     eventId: string,
@@ -196,6 +199,7 @@ function toWorkspaceEvent(
     city: event.location.province.name,
     status: OWNER_STATUS_TO_ORGANIZER[event.status],
     reviewFeedback: event.rejectionReason,
+    reviewHistory: event.reviewHistory,
     thumbnail: event.thumbnail,
     coverImage: event.coverImage,
     category: event.category.name,
@@ -439,6 +443,8 @@ export function createOrganizerWorkspaceController() {
     input: OrganizerEventInput,
     initialTicketTiers: readonly OrganizerInitialTicketTierInput[],
     finance?: OrganizerEventFinance,
+    seatMap?: SeatMapWritePayload,
+    ticketTypeIds?: readonly string[],
   ) {
     const token = requireToken();
     if (!token) {
@@ -502,7 +508,8 @@ export function createOrganizerWorkspaceController() {
                 wardId: input.wardId,
               }
             : undefined,
-        tickets: tickets.map((tier) => ({
+        tickets: tickets.map((tier, index) => ({
+          clientId: ticketTypeIds?.[index],
           name: tier.name,
           price: tier.price,
           quantity: tier.capacity,
@@ -513,6 +520,7 @@ export function createOrganizerWorkspaceController() {
           description: tier.description,
           image: tier.image,
         })),
+        seatMap,
         payoutInfo: finance,
       };
       const created = (await api.create(payload)).data.event;
@@ -593,7 +601,12 @@ export function createOrganizerWorkspaceController() {
         workspace: {
           ...snapshot.workspace,
           events: snapshot.workspace.events.map((item) =>
-            item.id === eventId ? toWorkspaceEvent(updated) : item,
+            item.id === eventId
+              ? {
+                  ...toWorkspaceEvent(updated),
+                  reviewHistory: item.reviewHistory,
+                }
+              : item,
           ),
         },
         lastOperation,
@@ -705,7 +718,12 @@ export function createOrganizerWorkspaceController() {
         workspace: {
           ...snapshot.workspace,
           events: snapshot.workspace.events.map((item) =>
-            item.id === eventId ? toWorkspaceEvent(updated) : item,
+            item.id === eventId
+              ? {
+                  ...toWorkspaceEvent(updated),
+                  reviewHistory: item.reviewHistory,
+                }
+              : item,
           ),
         },
         lastOperation,

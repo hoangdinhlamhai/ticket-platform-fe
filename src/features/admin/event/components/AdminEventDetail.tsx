@@ -86,6 +86,10 @@ function AdminEventDetailLoader({
 
   async function decide(decision: "APPROVED" | "REJECTED") {
     if (!event) return;
+    if (decision === "REJECTED" && !reason.trim()) {
+      setError("Vui lòng nhập lý do từ chối sự kiện.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -224,15 +228,34 @@ function AdminEventDetailLoader({
             </span>
           </DetailField>
 
-          {event.rejectionReason && (
-            <div className="rounded-lg border border-error/30 bg-error/5 p-3">
-              <p className="m-0 text-xs font-bold uppercase tracking-wide text-error">
-                Lý do từ chối
-              </p>
-              <p className="mb-0 mt-1 whitespace-pre-wrap text-sm leading-6 text-ink">
-                {event.rejectionReason}
-              </p>
-            </div>
+          {event.reviewHistory.length > 0 && (
+            <section className="rounded-lg border border-line bg-paper-deep p-4">
+              <h3 className="m-0 text-sm font-extrabold">Lịch sử xét duyệt</h3>
+              <ol className="mb-0 mt-3 grid gap-3 pl-5 text-sm">
+                {event.reviewHistory.map((round) => (
+                  <li key={round.id}>
+                    <strong>Lần gửi {round.submissionNumber}</strong> ·{" "}
+                    {formatDate(round.submittedAt)}
+                    <span className="block">
+                      {round.decision === "APPROVED"
+                        ? "Đã duyệt"
+                        : round.decision === "REJECTED"
+                          ? "Đã từ chối"
+                          : "Đang chờ duyệt"}
+                      {round.reviewedAt
+                        ? ` · ${formatDate(round.reviewedAt)}`
+                        : ""}
+                      {round.reviewedBy
+                        ? ` · ${round.reviewedBy.fullName}`
+                        : ""}
+                    </span>
+                    {round.reason && (
+                      <p className="m-0 whitespace-pre-wrap">{round.reason}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
           )}
         </section>
 
@@ -442,13 +465,16 @@ function AdminEventDetailLoader({
               htmlFor="event-review-reason"
             >
               Lý do từ chối
-              <span className="font-normal text-ink-soft">Không bắt buộc.</span>
+              <span className="font-normal text-ink-soft">
+                Bắt buộc khi từ chối.
+              </span>
               <textarea
                 id="event-review-reason"
                 className="min-h-28 w-full resize-y rounded-lg border border-line bg-paper p-3 font-normal outline-none transition focus:border-pine focus:ring-2 focus:ring-pine/15"
                 value={reason}
                 onChange={(change) => setReason(change.target.value)}
                 disabled={busy}
+                maxLength={2000}
               />
             </label>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">

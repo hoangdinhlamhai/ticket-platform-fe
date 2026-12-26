@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { refundStatusPresentation } from "../helpers/refund-status.ts";
 import type { AdminRefund } from "../types/admin-refund.ts";
 import { AdminBackButton } from "../../components/AdminCommon.tsx";
@@ -9,7 +10,7 @@ type Props = {
   actionError: string;
   isWorking: boolean;
   onBack: () => void;
-  onAction: (action: RefundAction) => Promise<void>;
+  onAction: (action: RefundAction, reason?: string) => Promise<void>;
 };
 
 function formatMoney(amount: number | string) {
@@ -35,6 +36,7 @@ export function RefundAdminDetailCard({
   onBack,
   onAction,
 }: Props) {
+  const [rejectionReason, setRejectionReason] = useState("");
   const canDecide = refund.status === "PENDING";
   const canRetry = refund.status === "FAILED";
 
@@ -169,6 +171,25 @@ export function RefundAdminDetailCard({
               {actionError}
             </p>
           ) : null}
+          {canDecide ? (
+            <div className="mt-4 grid gap-2">
+              <label
+                htmlFor="refund-rejection-reason"
+                className="text-sm font-bold"
+              >
+                Lý do từ chối (không bắt buộc)
+              </label>
+              <textarea
+                id="refund-rejection-reason"
+                className="min-h-24 w-full rounded-md border border-line bg-paper p-3 text-sm"
+                value={rejectionReason}
+                onChange={(event) => setRejectionReason(event.target.value)}
+                disabled={isWorking}
+                maxLength={1000}
+                placeholder="Nhập lý do để khách hàng tham khảo"
+              />
+            </div>
+          ) : null}
           <div className="mt-4 flex flex-wrap gap-3">
             {canDecide ? (
               <>
@@ -184,7 +205,7 @@ export function RefundAdminDetailCard({
                   className="min-h-11 rounded-md border border-error/40 bg-error/10 px-4 text-sm font-extrabold text-error disabled:opacity-50"
                   type="button"
                   disabled={isWorking}
-                  onClick={() => void onAction("REJECTED")}
+                  onClick={() => void onAction("REJECTED", rejectionReason)}
                 >
                   Từ chối yêu cầu
                 </button>

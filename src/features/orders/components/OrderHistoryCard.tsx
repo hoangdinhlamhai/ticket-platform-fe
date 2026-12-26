@@ -102,7 +102,9 @@ export function OrderHistoryCard({ order, onNavigate }: Props) {
                       ? "Yêu cầu hoàn tiền đã bị từ chối."
                       : "Yêu cầu hoàn tiền chưa hoàn tất; Admin đang kiểm tra."}
             </p>
-          ) : order.canRequestRefund ? (
+          ) : null}
+          {order.canRequestRefund &&
+          (!refundStatus || refundStatus === "REJECTED") ? (
             <div className="mt-3">
               {refundError ? (
                 <p className="mb-2 text-sm text-error" role="alert">
@@ -115,7 +117,11 @@ export function OrderHistoryCard({ order, onNavigate }: Props) {
                 disabled={refundSubmitting}
                 onClick={() => void submitRefundRequest()}
               >
-                {refundSubmitting ? "Đang gửi…" : "Yêu cầu hoàn tiền"}
+                {refundSubmitting
+                  ? "Đang gửi…"
+                  : refundStatus === "REJECTED"
+                    ? "Gửi yêu cầu hoàn tiền mới"
+                    : "Yêu cầu hoàn tiền"}
               </button>
             </div>
           ) : null}

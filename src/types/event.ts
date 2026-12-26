@@ -1,3 +1,5 @@
+import type { SeatMapWritePayload } from "../features/seat-map/helpers/seat-map-payload.ts";
+
 export type EventApi = typeof import("../features/events/api/eventApi.ts");
 export type EventReviewDecision = "APPROVED" | "REJECTED";
 export type EventStatus =
@@ -60,7 +62,8 @@ export type EventCreatePayload = {
   categoryId: string;
   locationId?: string;
   location?: { address: string; provinceId: string; wardId?: string };
-  tickets?: Omit<TicketTypePayload, "eventId">[];
+  tickets?: (Omit<TicketTypePayload, "eventId"> & { clientId?: string })[];
+  seatMap?: SeatMapWritePayload;
   payoutInfo?: EventPayoutInfo;
 };
 export type EventUpdatePayload = Partial<
@@ -89,8 +92,19 @@ export type OwnerEvent = PublicEvent & {
   organizerId: string;
   status: EventStatus;
   rejectionReason: string | null;
+  reviewHistory?: EventReviewRound[];
   confirmationMessage: string | null;
   payoutInfo?: EventPayoutInfo | null;
+};
+
+export type EventReviewRound = {
+  id: string;
+  submissionNumber: number;
+  submittedAt: string;
+  decision: "APPROVED" | "REJECTED" | null;
+  reason: string | null;
+  reviewedAt: string | null;
+  reviewedBy: { id: string; fullName: string; email: string } | null;
 };
 export type OrganizerReportRange = {
   readonly startAt: string;
