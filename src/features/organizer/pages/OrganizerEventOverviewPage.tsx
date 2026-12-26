@@ -141,6 +141,33 @@ export function OrganizerEventOverviewPage({
         eventId={eventId}
         onNavigate={onNavigate}
       />
+      {event.reviewHistory && event.reviewHistory.length > 0 && (
+        <section className="rounded-lg border border-line bg-surface p-5">
+          <h2 className="m-0 text-xl font-extrabold">Lịch sử xét duyệt</h2>
+          <ol className="mb-0 mt-4 grid gap-3 pl-5 text-sm">
+            {event.reviewHistory.map((round) => (
+              <li key={round.id}>
+                <strong>Lần gửi {round.submissionNumber}</strong> ·{" "}
+                {new Date(round.submittedAt).toLocaleString("vi-VN")}
+                <span className="block">
+                  {round.decision === "APPROVED"
+                    ? "Đã duyệt"
+                    : round.decision === "REJECTED"
+                      ? "Đã từ chối"
+                      : "Đang chờ duyệt"}
+                  {round.reviewedAt
+                    ? ` · ${new Date(round.reviewedAt).toLocaleString("vi-VN")}`
+                    : ""}
+                  {round.reviewedBy ? ` · ${round.reviewedBy.fullName}` : ""}
+                </span>
+                {round.reason && (
+                  <p className="m-0 whitespace-pre-wrap">{round.reason}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {data && (
         <OrganizerReportingRangePicker
           saleWindow={data.saleWindow}

@@ -73,13 +73,22 @@ export function OrganizerEventReviewPanel({
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         {canSubmit && (
-          <button
-            className="min-h-12 rounded-md bg-blue px-5 text-sm font-extrabold text-paper"
-            type="button"
-            onClick={() => onSubmitReview(event.id)}
-          >
-            Gửi Admin duyệt
-          </button>
+          <div className="space-y-3">
+            <p
+              className="rounded-md border border-coral/40 bg-error-ring p-3 text-sm font-bold text-coral-dark"
+              role="note"
+            >
+              Sau khi gửi duyệt, bạn không thể sửa sự kiện hoặc sơ đồ ghế. Vui
+              lòng kiểm tra kỹ trước khi gửi.
+            </p>
+            <button
+              className="min-h-12 rounded-md bg-blue px-5 text-sm font-extrabold text-paper"
+              type="button"
+              onClick={() => onSubmitReview(event.id)}
+            >
+              Gửi Admin duyệt
+            </button>
+          </div>
         )}
         {canPublish && (
           <button

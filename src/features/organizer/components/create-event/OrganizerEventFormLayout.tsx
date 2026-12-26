@@ -13,6 +13,7 @@ type Props = {
   seatMapLoading: boolean;
   seatMapError: string;
   submitLabel: string;
+  submitWarning?: string;
   onSubmit: FormEventHandler<HTMLFormElement>;
   onNext: () => void;
   onPrevious: () => void;
@@ -30,6 +31,7 @@ export function OrganizerEventFormLayout({
   seatMapLoading,
   seatMapError,
   submitLabel,
+  submitWarning,
   onSubmit,
   onNext,
   onPrevious,
@@ -97,24 +99,26 @@ export function OrganizerEventFormLayout({
                 </section>
               ),
           )}
-          {!readOnly && <div className="flex gap-3">
-            <button
-              className="min-h-12 rounded-md bg-coral px-5 font-extrabold text-paper"
-              type="submit"
-              disabled={submitDisabled}
-            >
-              {saving ? "Đang lưu…" : submitLabel}
-            </button>
-            {onCancel && (
+          {!readOnly && (
+            <div className="flex gap-3">
               <button
-                className="min-h-12 rounded-md border border-line px-5 font-extrabold"
-                type="button"
-                onClick={onCancel}
+                className="min-h-12 rounded-md bg-coral px-5 font-extrabold text-paper"
+                type="submit"
+                disabled={submitDisabled}
               >
-                Hủy
+                {saving ? "Đang lưu…" : submitLabel}
               </button>
-            )}
-          </div>}
+              {onCancel && (
+                <button
+                  className="min-h-12 rounded-md border border-line px-5 font-extrabold"
+                  type="button"
+                  onClick={onCancel}
+                >
+                  Hủy
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
       {error && (
@@ -126,40 +130,50 @@ export function OrganizerEventFormLayout({
         </div>
       )}
       {wizard && (
-        <div className="flex justify-between gap-3">
-          <button
-            className="min-h-12 rounded-md border border-line px-5 font-extrabold"
-            type="button"
-            disabled={step === 0}
-            onClick={onPrevious}
-          >
-            Quay lại
-          </button>
-          <div className="flex gap-3">
-            {step < sections.length - 1 ? (
-              <button
-                className="min-h-12 rounded-md bg-blue px-5 font-extrabold text-paper"
-                type="button"
-                onClick={onNext}
-              >
-                Tiếp tục
-              </button>
-            ) : (
-              <button
-                className="min-h-12 rounded-md bg-coral px-5 font-extrabold text-paper"
-                type="submit"
-                disabled={submitDisabled}
-                onClick={(event) => {
-                  explicitSubmit.current = event.detail === 1;
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ")
-                    explicitSubmit.current = true;
-                }}
-              >
-                {saving ? "Đang lưu…" : submitLabel}
-              </button>
-            )}
+        <div className="space-y-3">
+          {step === sections.length - 1 && submitWarning && (
+            <p
+              className="rounded-md border border-coral/40 bg-error-ring p-3 text-sm font-bold text-coral-dark"
+              role="note"
+            >
+              {submitWarning}
+            </p>
+          )}
+          <div className="flex justify-between gap-3">
+            <button
+              className="min-h-12 rounded-md border border-line px-5 font-extrabold"
+              type="button"
+              disabled={step === 0}
+              onClick={onPrevious}
+            >
+              Quay lại
+            </button>
+            <div className="flex gap-3">
+              {step < sections.length - 1 ? (
+                <button
+                  className="min-h-12 rounded-md bg-blue px-5 font-extrabold text-paper"
+                  type="button"
+                  onClick={onNext}
+                >
+                  Tiếp tục
+                </button>
+              ) : (
+                <button
+                  className="min-h-12 rounded-md bg-coral px-5 font-extrabold text-paper"
+                  type="submit"
+                  disabled={submitDisabled}
+                  onClick={(event) => {
+                    explicitSubmit.current = event.detail === 1;
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ")
+                      explicitSubmit.current = true;
+                  }}
+                >
+                  {saving ? "Đang lưu…" : submitLabel}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

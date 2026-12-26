@@ -1,3 +1,5 @@
+import type { EventReviewRound } from "../../../types/event.ts";
+
 export const ORGANIZER_EVENT_STATUSES = [
   "pending_review",
   "changes_requested",
@@ -24,6 +26,7 @@ export type OrganizerEvent = {
   readonly city?: string;
   readonly status: OrganizerEventStatus;
   readonly reviewFeedback?: string | null;
+  readonly reviewHistory?: readonly EventReviewRound[];
   readonly thumbnail?: string | null;
   readonly coverImage?: string | null;
   readonly category?: string | { name: string } | null;
