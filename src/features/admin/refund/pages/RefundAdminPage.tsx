@@ -155,7 +155,10 @@ export function RefundAdminPage() {
     setDetailError("");
   };
 
-  const handleAction = async (action: "APPROVED" | "REJECTED" | "RETRY") => {
+  const handleAction = async (
+    action: "APPROVED" | "REJECTED" | "RETRY",
+    reason?: string,
+  ) => {
     if (!selectedId) return;
     setIsWorking(true);
     setActionError("");
@@ -165,7 +168,7 @@ export function RefundAdminPage() {
       const response =
         action === "RETRY"
           ? await refundAdminApi.retryRefund(selectedId)
-          : await refundAdminApi.decideRefund(selectedId, action);
+          : await refundAdminApi.decideRefund(selectedId, action, reason);
       setSelectedRefund(response.data.refund);
       setIsLoading(true);
       setReloadKey((key) => key + 1);
@@ -382,6 +385,7 @@ export function RefundAdminPage() {
                   </p>
                 ) : null}
                 <RefundAdminDetailCard
+                  key={selectedRefund.id}
                   refund={selectedRefund}
                   actionError={actionError}
                   isWorking={isWorking}

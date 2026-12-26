@@ -321,7 +321,9 @@ export function RefundHistoryPage({ onNavigate }: Props) {
                                   setSelectedOrder(eligibleOrder);
                                 }}
                               >
-                                Yêu cầu hoàn tiền
+                                {order.refundStatus === "REJECTED"
+                                  ? "Gửi yêu cầu mới"
+                                  : "Yêu cầu hoàn tiền"}
                               </button>
                             ) : null}
                           </article>

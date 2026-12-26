@@ -206,7 +206,9 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
                         : "Yêu cầu hoàn tiền chưa hoàn tất; Admin đang kiểm tra."}
               </p>
             ) : null}
-            {transaction.canRequestRefund && !transaction.refundStatus ? (
+            {transaction.canRequestRefund &&
+            (!transaction.refundStatus ||
+              transaction.refundStatus === "REJECTED") ? (
               <div className="mt-4 grid gap-3">
                 {refundError ? (
                   <p className="m-0 text-sm text-error" role="alert">
@@ -219,7 +221,11 @@ export function ResaleResultPage({ listingId, onNavigate }: Props) {
                   disabled={refundSubmitting}
                   onClick={() => void requestRefund()}
                 >
-                  {refundSubmitting ? "Đang gửi yêu cầu…" : "Yêu cầu hoàn tiền"}
+                  {refundSubmitting
+                    ? "Đang gửi yêu cầu…"
+                    : transaction.refundStatus === "REJECTED"
+                      ? "Gửi yêu cầu hoàn tiền mới"
+                      : "Yêu cầu hoàn tiền"}
                 </button>
                 <p className="m-0 text-xs text-ink-soft">
                   Vé sẽ được giữ cho bạn cho đến khi Xendit xác nhận hoàn tiền
